@@ -24,6 +24,10 @@ node_modules/
 google-services.json
 GoogleService-Info.plist
 
+# Environment variables (real values – never commit)
+.env
+# .env.example is intentionally tracked (no real secrets)
+
 # CocoaPods
 iosApp/Pods/
 iosApp/Podfile.lock

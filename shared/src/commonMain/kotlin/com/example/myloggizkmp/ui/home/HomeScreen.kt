@@ -12,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -20,34 +21,23 @@ import com.example.myloggizkmp.core.navigation.HomeTab
 import com.example.myloggizkmp.core.navigation.LocalNavigator
 import com.example.myloggizkmp.core.navigation.Screen
 import com.example.myloggizkmp.core.navigation.bottomNavItems
-import com.example.myloggizkmp.ui.components.AppTopBar
+import com.example.myloggizkmp.di.AppModule
 import com.example.myloggizkmp.ui.home.category.CategoryScreen
 import com.example.myloggizkmp.ui.home.settings.SettingScreen
-import com.example.myloggizkmp.ui.home.todo.TodoScreen
+import com.example.myloggizkmp.ui.home.task.TaskScreen
 
 @Composable
-fun HomeScreen(initialTab: HomeTab = HomeTab.Todo) {
+fun HomeScreen(initialTab: HomeTab = HomeTab.Task) {
     val navigator = LocalNavigator.current
     val strings = LocalStrings.current
     var currentTab by rememberSaveable { mutableStateOf(initialTab) }
 
-    val title = when (currentTab) {
-        HomeTab.Todo -> strings.todoTitle
-        HomeTab.Category -> strings.categoryTitle
-        HomeTab.Settings -> strings.settingsTitle
-    }
+    // Create one ViewModel per tab — stable across recompositions
+    val taskVm     = remember { AppModule.taskViewModel() }
+    val categoryVm = remember { AppModule.categoryViewModel() }
+    val settingsVm = remember { AppModule.settingsViewModel() }
 
     Scaffold(
-        topBar = {
-            AppTopBar(
-                title = title,
-                extraActions = {
-                    TextButton(onClick = { navigator.navigateAndClear(Screen.Login) }) {
-                        Text(strings.logout, color = MaterialTheme.colorScheme.error)
-                    }
-                },
-            )
-        },
         bottomBar = {
             NavigationBar {
                 bottomNavItems.forEach { item ->
@@ -61,15 +51,11 @@ fun HomeScreen(initialTab: HomeTab = HomeTab.Todo) {
             }
         },
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             when (currentTab) {
-                HomeTab.Todo -> TodoScreen()
-                HomeTab.Category -> CategoryScreen()
-                HomeTab.Settings -> SettingScreen()
+                HomeTab.Task     -> TaskScreen(vm = taskVm)
+                HomeTab.Category -> CategoryScreen(vm = categoryVm)
+                HomeTab.Settings -> SettingScreen(vm = settingsVm)
             }
         }
     }

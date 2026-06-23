@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.example.myloggizkmp.core.config.AppConfig
 import com.example.myloggizkmp.core.navigation.DeepLinks
 import com.example.myloggizkmp.core.navigation.Screen
 
@@ -12,6 +13,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        AppConfig.environment = BuildConfig.ENV
+        AppConfig.apiBaseUrl  = BuildConfig.API_BASE_URL
+        AppConfig.apiKey      = BuildConfig.API_KEY
         setContent {
             App(initialScreen = intent.toScreen())
         }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,6 +54,8 @@ fun LoginScreen() {
                     onEmailChange = { vm.dispatch(LoginIntent.UpdateEmail(it)) },
                     onPasswordChange = { vm.dispatch(LoginIntent.UpdatePassword(it)) },
                     onSignIn = { vm.dispatch(LoginIntent.Submit) },
+                    onForgotPassword = { navigator.navigateTo(Screen.ForgotPassword) },
+                    onSignUp = { navigator.navigateTo(Screen.Signup) },
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
@@ -61,9 +64,7 @@ fun LoginScreen() {
             },
             expanded = {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
+                    modifier = Modifier.fillMaxSize().padding(padding),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -72,6 +73,8 @@ fun LoginScreen() {
                         onEmailChange = { vm.dispatch(LoginIntent.UpdateEmail(it)) },
                         onPasswordChange = { vm.dispatch(LoginIntent.UpdatePassword(it)) },
                         onSignIn = { vm.dispatch(LoginIntent.Submit) },
+                        onForgotPassword = { navigator.navigateTo(Screen.ForgotPassword) },
+                        onSignUp = { navigator.navigateTo(Screen.Signup) },
                         modifier = Modifier.widthIn(max = 480.dp),
                     )
                 }
@@ -86,6 +89,8 @@ private fun LoginForm(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onSignIn: () -> Unit,
+    onForgotPassword: () -> Unit,
+    onSignUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalStrings.current
@@ -95,19 +100,11 @@ private fun LoginForm(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            text = strings.welcome,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Text(strings.welcome, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = strings.appName,
-            fontSize = 15.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-        )
+        Text(strings.appName, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
         Spacer(Modifier.height(40.dp))
+
         AppTextField(
             value = state.email,
             onValueChange = onEmailChange,
@@ -117,10 +114,10 @@ private fun LoginForm(
             errorText = when (state.emailError) {
                 LoginFieldError.Required -> strings.errorEmailRequired
                 null -> null
-                else -> {}
-            } as String?,
+                else -> null
+            },
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
         AppTextField(
             value = state.password,
             onValueChange = onPasswordChange,
@@ -131,17 +128,22 @@ private fun LoginForm(
             errorText = when (state.passwordError) {
                 LoginFieldError.PasswordTooShort -> strings.errorPasswordTooShort
                 null -> null
-                else -> {}
-            } as String?,
+                else -> null
+            },
         )
-        Spacer(Modifier.height(36.dp))
+        TextButton(onClick = onForgotPassword, modifier = Modifier.align(Alignment.End)) {
+            Text(strings.forgotPassword, style = MaterialTheme.typography.labelMedium)
+        }
+        Spacer(Modifier.height(20.dp))
         PrimaryButton(
             text = if (state.isLoading) strings.loading else strings.signIn,
             onClick = onSignIn,
             enabled = !state.isLoading,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
+            modifier = Modifier.fillMaxWidth().height(52.dp),
         )
+        Spacer(Modifier.height(16.dp))
+        TextButton(onClick = onSignUp) {
+            Text(strings.dontHaveAccount, style = MaterialTheme.typography.labelMedium)
+        }
     }
 }

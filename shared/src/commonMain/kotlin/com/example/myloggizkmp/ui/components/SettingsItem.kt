@@ -10,6 +10,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// Thin divider re-exported so SettingScreen imports one package only.
+@Composable
+fun HorizontalDividerItem() = HorizontalDivider()
+
 // A single tappable row in a settings-style list.
 // Set showDivider = true on every item except the last one.
 @Composable

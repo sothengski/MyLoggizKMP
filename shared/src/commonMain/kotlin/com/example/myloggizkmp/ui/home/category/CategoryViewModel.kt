@@ -2,6 +2,7 @@ package com.example.myloggizkmp.ui.home.category
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myloggizkmp.domain.usecase.category.DeleteCategoryUseCase
 import com.example.myloggizkmp.domain.usecase.category.GetCategoriesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,6 +12,7 @@ import kotlinx.coroutines.launch
 
 class CategoryViewModel(
     private val getCategories: GetCategoriesUseCase,
+    private val deleteCategory: DeleteCategoryUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CategoryState())
@@ -26,11 +28,22 @@ class CategoryViewModel(
 
     fun dispatch(intent: CategoryIntent) {
         when (intent) {
-            is CategoryIntent.Select ->
-                _state.update { it.copy(selectedId = intent.id) }
+            is CategoryIntent.UpdateSearch ->
+                _state.update { it.copy(searchQuery = intent.query) }
 
-            CategoryIntent.ClearSelection ->
-                _state.update { it.copy(selectedId = null) }
+            is CategoryIntent.RequestDelete ->
+                _state.update { it.copy(showDeleteDialog = true, pendingDeleteId = intent.categoryId) }
+
+            CategoryIntent.DismissDeleteDialog ->
+                _state.update { it.copy(showDeleteDialog = false, pendingDeleteId = null) }
+
+            CategoryIntent.ConfirmDelete -> {
+                val id = _state.value.pendingDeleteId ?: return
+                viewModelScope.launch {
+                    deleteCategory(id)
+                    _state.update { it.copy(showDeleteDialog = false, pendingDeleteId = null) }
+                }
+            }
         }
     }
 }
