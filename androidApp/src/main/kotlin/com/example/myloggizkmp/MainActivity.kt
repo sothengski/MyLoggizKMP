@@ -1,25 +1,38 @@
 package com.example.myloggizkmp
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.myloggizkmp.core.navigation.DeepLinks
+import com.example.myloggizkmp.core.navigation.Screen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-
         setContent {
-            App()
+            App(initialScreen = intent.toScreen())
         }
     }
-}
 
-@Preview
-@Composable
-fun AppAndroidPreview() {
-    App()
+    // Re-deliver a deep link while the app is already running
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        setContent {
+            App(initialScreen = intent.toScreen())
+        }
+    }
+
+    private fun Intent.toScreen(): Screen {
+        val uri = data ?: return Screen.Splash
+        if (uri.scheme != DeepLinks.SCHEME) return Screen.Splash
+        return when (uri.host) {
+            DeepLinks.HOST_LOGIN -> Screen.Login
+            DeepLinks.HOST_HOME -> Screen.Home
+            else -> Screen.Splash
+        }
+    }
 }

@@ -1,48 +1,35 @@
 package com.example.myloggizkmp
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-
-import myloggizkmp.shared.generated.resources.Res
-import myloggizkmp.shared.generated.resources.compose_multiplatform
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import com.example.myloggizkmp.core.AppState
+import com.example.myloggizkmp.core.LocalAppState
+import com.example.myloggizkmp.core.i18n.LocalStrings
+import com.example.myloggizkmp.core.i18n.toStrings
+import com.example.myloggizkmp.core.navigation.AppNavigator
+import com.example.myloggizkmp.core.navigation.LocalNavigator
+import com.example.myloggizkmp.core.navigation.Screen
+import com.example.myloggizkmp.core.theme.AppTheme
+import com.example.myloggizkmp.ui.auth.LoginScreen
+import com.example.myloggizkmp.ui.home.HomeScreen
+import com.example.myloggizkmp.ui.splash.SplashScreen
 
 @Composable
-@Preview
-fun App() {
-    MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+fun App(initialScreen: Screen = Screen.Splash) {
+    val appState = remember { AppState() }
+    val navigator = remember { AppNavigator(initialScreen) }
+
+    AppTheme(themeMode = appState.themeMode) {
+        CompositionLocalProvider(
+            LocalAppState provides appState,
+            LocalNavigator provides navigator,
+            LocalStrings provides appState.language.toStrings(),
         ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
-            }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
+            when (navigator.currentScreen) {
+                Screen.Splash -> SplashScreen()
+                Screen.Login -> LoginScreen()
+                Screen.Home -> HomeScreen()
             }
         }
     }
