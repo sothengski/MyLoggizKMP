@@ -93,10 +93,10 @@
 .pk-card mark,.pk-result mark{background:var(--c-primaryContainer);color:var(--c-onPrimaryContainer);border-radius:var(--r-xs);padding:0 2px}
 
 /* ---------- Pinned tile ---------- */
-.pk-tile{display:flex;flex-direction:column;gap:6px;text-align:left;border-radius:var(--r-xl);padding:var(--s-4);min-height:156px;position:relative;color:var(--c-onSurface);background:var(--tile,var(--c-pinLilac))}
+.pk-tile{display:flex;flex-direction:column;gap:6px;text-align:left;border-radius:var(--r-xl);padding:var(--s-4);min-height:156px;position:relative;color:var(--c-onSurface);background:var(--tile,var(--c-pinSky))}
 .pk-tile.peach{--tile:var(--c-pinPeach)}
 .pk-tile.sage{--tile:var(--c-pinSage)}
-.pk-tile.lilac{--tile:var(--c-pinLilac)}
+.pk-tile.sky{--tile:var(--c-pinSky)}
 .pk-tile.butter{--tile:var(--c-pinButter)}
 .pk-tile .ttl{font:var(--t-titleMedium);letter-spacing:var(--ls-titleMedium);padding-right:24px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pk-tile .pin{position:absolute;top:16px;right:14px;color:var(--c-onSurfaceVariant)}
@@ -203,11 +203,11 @@
 /* ==========================================================================
    Device frame and platform chrome (not part of the app's tokens)
    ========================================================================== */
-.pk-phone{width:413px;height:872px;padding:10px;border-radius:60px;background:#17181B;box-shadow:0 0 0 1.5px #2D2F34 inset,0 30px 60px -30px rgba(20,16,40,.45);flex:none}
+.pk-phone{width:413px;height:872px;padding:10px;border-radius:60px;background:#17181B;box-shadow:0 0 0 1.5px #2D2F34 inset,0 30px 60px -30px rgba(10,30,44,.45);flex:none}
 .pk-phone.android{border-radius:46px}
 .pk-screen{width:393px;height:852px;border-radius:50px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--c-background);
-  --kb-bg:#D1D4DA;--kb-key:#FFFFFF;--kb-fn:#AEB3BC;--kb-ink:#000000;--kb-accent:#5847D1;--kb-accent-ink:#FFFFFF}
-html[data-theme="dark"] .pk-screen{--kb-bg:#2B2C30;--kb-key:#5D5F64;--kb-fn:#404247;--kb-ink:#FFFFFF;--kb-accent:#C5BCFF;--kb-accent-ink:#2A1E86}
+  --kb-bg:#D1D4DA;--kb-key:#FFFFFF;--kb-fn:#AEB3BC;--kb-ink:#000000;--kb-accent:#2B6A90;--kb-accent-ink:#FFFFFF}
+html[data-theme="dark"] .pk-screen{--kb-bg:#2B2C30;--kb-key:#5D5F64;--kb-fn:#404247;--kb-ink:#FFFFFF;--kb-accent:#94CBEE;--kb-accent-ink:#00344F}
 .pk-phone.android .pk-screen{border-radius:36px}
 .pk-status{flex:none;display:flex;align-items:center;justify-content:space-between;position:relative;color:var(--c-onSurface)}
 .pk-phone.ios .pk-status{height:54px;padding:14px 34px 0 42px;font:600 16px/1 -apple-system,'SF Pro Text',system-ui,sans-serif}

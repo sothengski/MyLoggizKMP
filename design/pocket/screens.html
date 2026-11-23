@@ -12,16 +12,16 @@
 <style>
 /* Layout: sticky header with feature tabs; per feature a live phone on the left and a grid of scaled screen variants on the right. */
 :root{
-  --page:#EAE7F2; --panel:#F5F3FA; --ink:#1C1929; --muted:#625C77; --line:#D9D4E6;
-  --chip:#FFFFFF; --chip-on:#1C1929; --chip-on-ink:#FFFFFF; --accent:#5847D1; --accent-soft:#E5E0FF; --accent-ink:#21156B;
+  --page:#E3EEF1; --panel:#EEF6F7; --ink:#14232B; --muted:#50646E; --line:#CFDDE3;
+  --chip:#FFFFFF; --chip-on:#14232B; --chip-on-ink:#FFFFFF; --accent:#2B6A90; --accent-soft:#D3E9F7; --accent-ink:#0B3550;
   --f-display:'Bricolage Grotesque','Figtree',system-ui,sans-serif; --f-text:'Figtree',system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --page:#0E0D12; --panel:#16141C; --ink:#ECE8F5; --muted:#ADA7C0; --line:#2A2634;
-  --chip:#1F1C27; --chip-on:#ECE8F5; --chip-on-ink:#141219; --accent:#C5BCFF; --accent-soft:#3B3270; --accent-ink:#E5E0FF; color-scheme:dark}}
+  --page:#0A1114; --panel:#121C21; --ink:#E2EDF2; --muted:#A3B6C0; --line:#213039;
+  --chip:#17232A; --chip-on:#E2EDF2; --chip-on-ink:#0E171C; --accent:#94CBEE; --accent-soft:#1D4B68; --accent-ink:#D3E9F7; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --page:#0E0D12; --panel:#16141C; --ink:#ECE8F5; --muted:#ADA7C0; --line:#2A2634;
-  --chip:#1F1C27; --chip-on:#ECE8F5; --chip-on-ink:#141219; --accent:#C5BCFF; --accent-soft:#3B3270; --accent-ink:#E5E0FF; color-scheme:dark}
+  --page:#0A1114; --panel:#121C21; --ink:#E2EDF2; --muted:#A3B6C0; --line:#213039;
+  --chip:#17232A; --chip-on:#E2EDF2; --chip-on-ink:#0E171C; --accent:#94CBEE; --accent-soft:#1D4B68; --accent-ink:#D3E9F7; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--page);color:var(--ink);font:400 15px/1.5 var(--f-text);-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--page)}

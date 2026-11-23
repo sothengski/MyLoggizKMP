@@ -16,42 +16,42 @@ const FAMILIES = {
 // [token, Material 3 ColorScheme slot, light, dark, use]  (alpha tokens: hex + percentage)
 const COLORS = [
   { group: 'Surfaces', items: [
-    ['background', 'background', '#F5F3FA', '#141219', 'Screen background behind everything'],
-    ['surface', 'surfaceContainerLowest', '#FFFFFF', '#1F1C27', 'Note cards, search results, checklist rows, icon buttons, toggle track, search field, toolbar'],
-    ['surfaceContainerHigh', 'surfaceContainerHigh', '#ECE9F6', '#2A2634', 'Code blocks and inline code'],
-    ['surfaceContainerHighest', 'surfaceContainerHighest', '#FFFFFF', '#332F3F', 'Menus and dialogs (always with elevation 3)'],
+    ['background', 'background', '#EEF6F7', '#0E171C', 'Screen background behind everything'],
+    ['surface', 'surfaceContainerLowest', '#FFFFFF', '#17232A', 'Note cards, search results, checklist rows, icon buttons, toggle track, search field, toolbar'],
+    ['surfaceContainerHigh', 'surfaceContainerHigh', '#E1EDF1', '#213039', 'Code blocks and inline code'],
+    ['surfaceContainerHighest', 'surfaceContainerHighest', '#FFFFFF', '#293A44', 'Menus and dialogs (always with elevation 3)'],
   ]},
   { group: 'Content', items: [
-    ['onSurface', 'onSurface', '#1C1929', '#ECE8F5', 'Titles and note text'],
-    ['onSurfaceVariant', 'onSurfaceVariant', '#625C77', '#ADA7C0', 'Previews, timestamps, section labels, placeholders, inactive toggle'],
-    ['outline', 'outline', '#8A84A0', '#7A7490', 'Unchecked checklist ring'],
-    ['outlineVariant', 'outlineVariant', '#E3DFEE', '#312C3D', 'Hairlines where a divider is unavoidable'],
+    ['onSurface', 'onSurface', '#14232B', '#E2EDF2', 'Titles and note text'],
+    ['onSurfaceVariant', 'onSurfaceVariant', '#50646E', '#A3B6C0', 'Previews, timestamps, section labels, placeholders, inactive toggle'],
+    ['outline', 'outline', '#7D909A', '#6F848F', 'Unchecked checklist ring'],
+    ['outlineVariant', 'outlineVariant', '#D6E3E8', '#2A3A44', 'Hairlines where a divider is unavoidable'],
   ]},
   { group: 'Accent', items: [
-    ['primary', 'primary', '#5847D1', '#C5BCFF', 'New note button, links, Markdown symbols while editing, toolbar icons, checked boxes, focus ring, caret'],
-    ['onPrimary', 'onPrimary', '#FFFFFF', '#2A1E86', 'Content on primary'],
-    ['primaryContainer', 'primaryContainer', '#E5E0FF', '#3B3270', 'Selected toggle segment, pinned chip, search highlight, empty-state art'],
-    ['onPrimaryContainer', 'onPrimaryContainer', '#21156B', '#E5E0FF', 'Content on primary container'],
+    ['primary', 'primary', '#2B6A90', '#94CBEE', 'New note button, links, Markdown symbols while editing, toolbar icons, checked boxes, focus ring, caret'],
+    ['onPrimary', 'onPrimary', '#FFFFFF', '#00344F', 'Content on primary'],
+    ['primaryContainer', 'primaryContainer', '#D3E9F7', '#1D4B68', 'Selected toggle segment, pinned chip, search highlight, empty-state art'],
+    ['onPrimaryContainer', 'onPrimaryContainer', '#0B3550', '#D3E9F7', 'Content on primary container'],
   ]},
   { group: 'Feedback', items: [
     ['error', 'error', '#B3261E', '#F2B8B5', 'Delete button and the delete menu item'],
     ['onError', 'onError', '#FFFFFF', '#601410', 'Content on error'],
-    ['inverseSurface', 'inverseSurface', '#2F2B3D', '#ECE8F5', 'Snackbar container'],
-    ['inverseOnSurface', 'inverseOnSurface', '#F3F0FB', '#1C1929', 'Snackbar text'],
-    ['inversePrimary', 'inversePrimary', '#C5BCFF', '#5847D1', 'Snackbar icon'],
+    ['inverseSurface', 'inverseSurface', '#26343C', '#E2EDF2', 'Snackbar container'],
+    ['inverseOnSurface', 'inverseOnSurface', '#EBF3F6', '#14232B', 'Snackbar text'],
+    ['inversePrimary', 'inversePrimary', '#94CBEE', '#2B6A90', 'Snackbar icon'],
     ['inverseError', 'custom', '#F2B8B5', '#B3261E', 'Snackbar icon when something failed'],
   ]},
   { group: 'Pinned tiles', items: [
     ['pinPeach', 'custom', '#FFE2D1', '#46302A', 'Pinned tile 1, 5, 9…'],
     ['pinSage', 'custom', '#D6EFDD', '#243D2D', 'Pinned tile 2, 6…, and quote panels in notes'],
-    ['pinLilac', 'custom', '#E5E0FF', '#332C5C', 'Pinned tile 3, 7…'],
+    ['pinSky', 'custom', '#D3E9F7', '#22394A', 'Pinned tile 3, 7…'],
     ['pinButter', 'custom', '#FCEFB8', '#433B1E', 'Pinned tile 4, 8…'],
   ]},
   { group: 'Overlays and states', items: [
     ['scrim', 'scrim', { hex: '#000000', a: 32 }, { hex: '#000000', a: 50 }, 'Behind dialogs and sheets'],
-    ['selection', 'custom', { hex: '#5847D1', a: 24 }, { hex: '#C5BCFF', a: 30 }, 'Selected text in the editor'],
-    ['disabledContent', 'onSurface @ 38 %', { hex: '#1C1929', a: 38 }, { hex: '#ECE8F5', a: 38 }, 'Text and icons of disabled controls'],
-    ['disabledContainer', 'onSurface @ 12 %', { hex: '#1C1929', a: 12 }, { hex: '#ECE8F5', a: 12 }, 'Containers of disabled controls'],
+    ['selection', 'custom', { hex: '#2B6A90', a: 24 }, { hex: '#94CBEE', a: 30 }, 'Selected text in the editor'],
+    ['disabledContent', 'onSurface @ 38 %', { hex: '#14232B', a: 38 }, { hex: '#E2EDF2', a: 38 }, 'Text and icons of disabled controls'],
+    ['disabledContainer', 'onSurface @ 12 %', { hex: '#14232B', a: 12 }, { hex: '#E2EDF2', a: 12 }, 'Containers of disabled controls'],
   ]},
 ];
 
@@ -82,8 +82,8 @@ const RADIUS = [
 ];
 const ELEVATION = [
   ['e-0', 'none', 'none', 'Cards, tiles, fields. Pocket separates surfaces with colour, not shadow.'],
-  ['e-1', { y: 2, b: 10, s: -4, hex: '#281E5A', a: 28 }, { y: 2, b: 10, s: -4, hex: '#000000', a: 60 }, 'Formatting toolbar'],
-  ['e-2', { y: 8, b: 18, s: -6, hex: '#3C28A0', a: 45 }, { y: 8, b: 18, s: -6, hex: '#000000', a: 60 }, 'New note button'],
+  ['e-1', { y: 2, b: 10, s: -4, hex: '#15384F', a: 28 }, { y: 2, b: 10, s: -4, hex: '#000000', a: 60 }, 'Formatting toolbar'],
+  ['e-2', { y: 8, b: 18, s: -6, hex: '#1E5578', a: 45 }, { y: 8, b: 18, s: -6, hex: '#000000', a: 60 }, 'New note button'],
   ['e-3', { y: 16, b: 36, s: -10, hex: '#000000', a: 35 }, { y: 16, b: 36, s: -10, hex: '#000000', a: 70 }, 'Menus, dialogs, snackbars'],
 ];
 
@@ -255,7 +255,7 @@ function hl(body) {
 /* ---------------- Components ----------------
    Every component takes an optional `state`: '', 'is-pressed', 'is-focused'
    and `disabled`. The phones and the documentation use these same builders. */
-const TILE_COLORS = ['peach', 'sage', 'lilac', 'butter'];
+const TILE_COLORS = ['peach', 'sage', 'sky', 'butter'];
 const attr = (o = {}) => `${o.act ? ` data-act="${o.act}"` : ''}${o.id ? ` data-id="${esc(o.id)}"` : ''}${o.disabled ? ' disabled' : ''}`;
 const ui = {
   fab: (o = {}) => `<button class="pk-fab pk-sl ${o.state || ''}"${attr({ act: 'new', ...o })}>${ic('pencil')}New note</button>`,

@@ -68,28 +68,28 @@ Light is the primary theme; dark follows the system setting. Every token is name
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| c-background | `#F5F3FA` | `#141219` | Screen background behind everything |
-| c-surface | `#FFFFFF` | `#1F1C27` | Cards, results, checklist rows, tonal icon buttons, toggle track, search field, toolbar |
-| c-surfaceContainerHigh | `#ECE9F6` | `#2A2634` | Code blocks and inline code |
-| c-surfaceContainerHighest | `#FFFFFF` | `#332F3F` | Menus and dialogs (always with `e-3`) |
+| c-background | `#EEF6F7` | `#0E171C` | Screen background behind everything |
+| c-surface | `#FFFFFF` | `#17232A` | Cards, results, checklist rows, tonal icon buttons, toggle track, search field, toolbar |
+| c-surfaceContainerHigh | `#E1EDF1` | `#213039` | Code blocks and inline code |
+| c-surfaceContainerHighest | `#FFFFFF` | `#293A44` | Menus and dialogs (always with `e-3`) |
 
 ### Content
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| c-onSurface | `#1C1929` | `#ECE8F5` | Titles and note text |
-| c-onSurfaceVariant | `#625C77` | `#ADA7C0` | Previews, timestamps, labels, placeholders, inactive toggle |
-| c-outline | `#8A84A0` | `#7A7490` | Unchecked checklist ring |
-| c-outlineVariant | `#E3DFEE` | `#312C3D` | Hairlines where a divider is unavoidable |
+| c-onSurface | `#14232B` | `#E2EDF2` | Titles and note text |
+| c-onSurfaceVariant | `#50646E` | `#A3B6C0` | Previews, timestamps, labels, placeholders, inactive toggle |
+| c-outline | `#7D909A` | `#6F848F` | Unchecked checklist ring |
+| c-outlineVariant | `#D6E3E8` | `#2A3A44` | Hairlines where a divider is unavoidable |
 
 ### Accent
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| c-primary | `#5847D1` | `#C5BCFF` | New note, links, Markdown symbols, toolbar icons, checked boxes, focus ring, caret |
-| c-onPrimary | `#FFFFFF` | `#2A1E86` | Content on primary |
-| c-primaryContainer | `#E5E0FF` | `#3B3270` | Selected toggle, pinned chip, search highlight, empty-state art |
-| c-onPrimaryContainer | `#21156B` | `#E5E0FF` | Content on primary container |
+| c-primary | `#2B6A90` | `#94CBEE` | New note, links, Markdown symbols, toolbar icons, checked boxes, focus ring, caret |
+| c-onPrimary | `#FFFFFF` | `#00344F` | Content on primary |
+| c-primaryContainer | `#D3E9F7` | `#1D4B68` | Selected toggle, pinned chip, search highlight, empty-state art |
+| c-onPrimaryContainer | `#0B3550` | `#D3E9F7` | Content on primary container |
 
 ### Feedback
 
@@ -97,20 +97,20 @@ Light is the primary theme; dark follows the system setting. Every token is name
 | --- | --- | --- | --- |
 | c-error | `#B3261E` | `#F2B8B5` | Delete button and Delete menu item |
 | c-onError | `#FFFFFF` | `#601410` | Content on error |
-| c-inverseSurface | `#2F2B3D` | `#ECE8F5` | Snackbar container |
-| c-inverseOnSurface | `#F3F0FB` | `#1C1929` | Snackbar text |
-| c-inversePrimary | `#C5BCFF` | `#5847D1` | Snackbar success icon |
+| c-inverseSurface | `#26343C` | `#E2EDF2` | Snackbar container |
+| c-inverseOnSurface | `#EBF3F6` | `#14232B` | Snackbar text |
+| c-inversePrimary | `#94CBEE` | `#2B6A90` | Snackbar success icon |
 | c-inverseError | `#F2B8B5` | `#B3261E` | Snackbar error icon |
 
 ### Pinned tiles
 
-Tiles take these colours in pin order (1st peach, 2nd sage, 3rd lilac, 4th butter, then repeat). The colour marks position only; it never carries meaning.
+Tiles take these colours in pin order (1st peach, 2nd sage, 3rd sky, 4th butter, then repeat). The colour marks position only; it never carries meaning.
 
 | Token | Light | Dark | Also used for |
 | --- | --- | --- | --- |
 | c-pinPeach | `#FFE2D1` | `#46302A` | |
 | c-pinSage | `#D6EFDD` | `#243D2D` | Quote panels in notes |
-| c-pinLilac | `#E5E0FF` | `#332C5C` | |
+| c-pinSky | `#D3E9F7` | `#22394A` | |
 | c-pinButter | `#FCEFB8` | `#433B1E` | |
 
 ### Overlays and states
@@ -118,19 +118,19 @@ Tiles take these colours in pin order (1st peach, 2nd sage, 3rd lilac, 4th butte
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | c-scrim | `#00000052` (black 32 %) | `#00000080` (black 50 %) | Behind dialogs and sheets |
-| c-selection | `#5847D13D` (primary 24 %) | `#C5BCFF4D` (primary 30 %) | Selected text in the editor |
-| c-disabledContent | `#1C192961` (onSurface 38 %) | `#ECE8F561` | Text and icons of disabled controls |
-| c-disabledContainer | `#1C19291F` (onSurface 12 %) | `#ECE8F51F` | Containers of disabled controls |
+| c-selection | `#2B6A903D` (primary 24 %) | `#94CBEE4D` (primary 30 %) | Selected text in the editor |
+| c-disabledContent | `#14232B61` (onSurface 38 %) | `#E2EDF261` | Text and icons of disabled controls |
+| c-disabledContainer | `#14232B1F` (onSurface 12 %) | `#E2EDF21F` | Containers of disabled controls |
 
 ### Contrast (WCAG 2.x, checked against the token values)
 
-All text pairs pass AA (4.5:1) in both themes. Lowest pairs: `c-onSurfaceVariant` on `c-pinLilac` 4.96 (light) and on `c-pinButter` 4.81 (dark); `c-primary` on `c-primaryContainer` 5.08 (light). `c-outline` on `c-surface` is 3.57 / 3.77: enough for the checklist ring (non-text, 3:1) but never use it for text. Disabled content at 38 % is exempt by design and must not carry information.
+All text pairs pass AA (4.5:1) in both themes. Lowest pairs: `c-primary` on `c-primaryContainer` 4.70 (light), `c-onSurfaceVariant` on `c-pinSky` 4.95 (light) and `c-inversePrimary` on `c-inverseSurface` 4.94 (dark). `c-outline` on `c-surface` is 3.32 / 4.10: enough for the checklist ring (non-text, 3:1) but never use it for text. Disabled content at 38 % is exempt by design and must not carry information.
 
 ## Spacing, radius, elevation, sizes
 
 - **Spacing (4dp grid):** `s-1` 4 · `s-2` 8 · `s-3` 12 · `s-4` 16 · `s-5` 20 · `s-6` 24 · `s-8` 32 · `s-12` 48. Screen gutter `s-4`; card gap `s-2`; tile gap `s-3`; note body padding `s-6`.
 - **Radius:** `r-xs` 6 (inline code, highlights) · `r-sm` 12 (toolbar buttons) · `r-md` 16 (checklist rows, code blocks, menus, snackbars) · `r-lg` 20 (cards, results, New note, toolbar, quotes) · `r-xl` 24 (pinned tiles) · `r-xxl` 28 (dialogs, empty-state art) · `r-full` (pills: buttons, icon buttons, toggle, search field, chips).
-- **Elevation:** `e-0` none (cards, tiles, fields) · `e-1` toolbar · `e-2` New note · `e-3` menus, dialogs, snackbars. Light shadows are tinted violet; dark shadows are black.
+- **Elevation:** `e-0` none (cards, tiles, fields) · `e-1` toolbar · `e-2` New note · `e-3` menus, dialogs, snackbars. Light shadows are tinted blue; dark shadows are black.
 - **Sizes:** touch target 48 · buttons and icon buttons 44 · New note 56 · search field 52 · icons 24 (20 in controls, 16 in chips, 40 in empty states) · pinned tile min height 156.
 
 ## Interaction states
