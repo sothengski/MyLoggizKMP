@@ -1,0 +1,8 @@
+<!-- @dsCard group="Content" height=560 subtitle="Raw Markdown with syntax colour" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+const ed = body => `<div class="pk-editor"><pre aria-hidden="true">${Pocket.hl(body)}</pre><textarea spellcheck="false" placeholder="Start writing. Markdown works here." aria-label="Note text">${Pocket.esc(body)}</textarea></div>`;
+doc.mount([doc.row('', [['Weekend checklist (editable)', ed(Pocket.BASE.weekend.body), 'w'], ['Empty note', ed(''), 'w']], 'top')]);
+document.addEventListener('input', e => { if (e.target.matches('.pk-editor textarea')) e.target.previousElementSibling.innerHTML = Pocket.hl(e.target.value); });
+</script>

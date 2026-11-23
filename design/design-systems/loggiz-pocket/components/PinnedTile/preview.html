@@ -1,0 +1,10 @@
+<!-- @dsCard group="Notes" height=420 subtitle="Coloured tile for a pinned note" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+const ns = ['welcome', 'weekend', 'snippets', 'gifts'].map(k => mk(k));
+doc.mount([
+ doc.row('Colour rotation', ns.map((n, i) => [['Peach (1st)', 'Sage (2nd)', 'Lilac (3rd)', 'Butter (4th)'][i], `<div style="width:170px">${ui.tile(n, i)}</div>`]), 'top'),
+ doc.row('States', [['Hovered', `<div style="width:170px">${ui.tile(ns[0], 0, { state: 'is-hovered' })}</div>`], ['Pressed', `<div style="width:170px">${ui.tile(ns[0], 0, { state: 'is-pressed' })}</div>`], ['Focused', `<div style="width:170px">${ui.tile(ns[1], 1, { state: 'is-focused' })}</div>`], ['Untitled, empty', `<div style="width:170px">${ui.tile(mk('blank'), 2)}</div>`]], 'top'),
+]);
+</script>

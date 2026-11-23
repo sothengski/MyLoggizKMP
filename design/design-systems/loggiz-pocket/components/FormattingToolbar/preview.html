@@ -1,0 +1,9 @@
+<!-- @dsCard group="Actions" height=260 subtitle="Markdown shortcuts above the keyboard" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([
+ doc.row('Toolbar', [['Edit mode', ui.toolbar(), 'w']]),
+ doc.row('Tool button', doc.states(o => ui.tbtn('b', 'Bold', o))),
+]);
+</script>

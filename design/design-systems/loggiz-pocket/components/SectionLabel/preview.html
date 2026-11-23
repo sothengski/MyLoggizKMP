@@ -1,0 +1,6 @@
+<!-- @dsCard group="Notes" height=150 subtitle="Group heading in lists" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [['Notes list', ui.label('Pinned') + ui.label('Recent')], ['Search', ui.label('In titles') + ui.label('In note text')]], 'top')]);
+</script>

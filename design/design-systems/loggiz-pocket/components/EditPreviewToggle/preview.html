@@ -1,0 +1,10 @@
+<!-- @dsCard group="Actions" height=200 subtitle="Two-segment mode switch" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [
+ ['Edit selected', ui.toggle('edit')], ['Preview selected', ui.toggle('preview')],
+ ['Hovered (Edit)', ui.toggle('preview').replace('data-m="edit"', 'data-m="edit"').replace('class="pk-sl  "', 'class="pk-sl is-hovered "')],
+ ['Pressed (Edit)', ui.toggle('preview', { pressed: 'edit' })], ['Focused (Preview)', ui.toggle('edit', { focused: 'preview' })],
+])]);
+</script>

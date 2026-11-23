@@ -1,0 +1,6 @@
+<!-- @dsCard group="Notes" height=190 subtitle="Pinned chip and edited status" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [['Not pinned', ui.meta(mk('q4'))], ['Pinned', ui.meta(mk('weekend'))], ['Pinned, saving', ui.meta(mk('weekend'), { saved: true })], ['Chip alone', '<span class="pk-chip">' + ic('pin', 's16') + 'Pinned</span>']], 'top')]);
+</script>

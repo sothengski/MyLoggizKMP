@@ -1,0 +1,10 @@
+<!-- @dsCard group="Foundations" height=520 subtitle="Line icons, 24dp grid" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+const names = Object.keys(Pocket.ICONS);
+doc.mount([
+ doc.row('Set (24dp)', names.map(n => [n + ' · ' + Pocket.ICON_NAMES[n], ic(n)]), 'top'),
+ doc.row('Sizes', [['16', ic('pin', 's16')], ['20', ic('pin', 's20')], ['24', ic('pin')], ['40', ic('pin', 's40')]]),
+]);
+</script>

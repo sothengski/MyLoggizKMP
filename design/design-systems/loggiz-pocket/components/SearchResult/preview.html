@@ -1,0 +1,9 @@
+<!-- @dsCard group="Notes" height=320 subtitle="Result with highlighted matches" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [
+ ['Title match', ui.result(mk('q4'), 'plan'), 'w'], ['Text match', ui.result(mk('sourdough'), 'proof'), 'w'],
+ ['Hovered', ui.result(mk('q4'), 'plan', { state: 'is-hovered' }), 'w'], ['Pressed', ui.result(mk('q4'), 'plan', { state: 'is-pressed' }), 'w'], ['Focused', ui.result(mk('move'), 'van', { state: 'is-focused' }), 'w'],
+], 'top')]);
+</script>

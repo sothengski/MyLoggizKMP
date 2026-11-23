@@ -1,0 +1,11 @@
+<!-- @dsCard group="Actions" height=300 subtitle="Filled, danger, text" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([
+ doc.row('Filled', doc.states(o => ui.btn('Export', { kind: 'filled', ...o }))),
+ doc.row('Danger', doc.states(o => ui.btn('Delete', { kind: 'danger', ...o }))),
+ doc.row('Text', doc.states(o => ui.btn('Cancel', { kind: 'text', ...o }))),
+ doc.row('With icon', [['Filled + icon', ui.btn('Export', { kind: 'filled', icon: 'export' })], ['Danger + icon', ui.btn('Delete', { kind: 'danger', icon: 'trash' })]]),
+]);
+</script>

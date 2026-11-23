@@ -1,0 +1,10 @@
+<!-- @dsCard group="Notes" height=420 subtitle="Unpinned note in the list" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+const q4 = mk('q4'), g = mk('gifts');
+doc.mount([doc.row('', [
+ ['Default', ui.card(q4), 'w'], ['Hovered', ui.card(q4, { state: 'is-hovered' }), 'w'], ['Pressed', ui.card(q4, { state: 'is-pressed' }), 'w'], ['Focused', ui.card(g, { state: 'is-focused' }), 'w'],
+ ['Untitled', ui.card(mk('q4', { title: '' })), 'w'], ['No text yet', ui.card(mk('ideas', { body: '' })), 'w'],
+], 'top')]);
+</script>

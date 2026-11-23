@@ -1,0 +1,12 @@
+<!-- @dsCard group="Inputs" height=300 subtitle="Pill search input with clear" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [
+ ['Empty', ui.field('', { static: true }), 'w'], ['Focused, empty', ui.field('', { static: true, state: 'is-focused' }), 'w'],
+ ['Filled', ui.field('plan', { static: true }), 'w'], ['Focused, filled', ui.field('plan', { static: true, state: 'is-focused' }), 'w'],
+ ['Live (type here)', ui.field(''), 'w'],
+])]);
+document.addEventListener('input', e => { const f = e.target.closest('.pk-field'); if (f) f.querySelector('.clear').hidden = !e.target.value; });
+document.addEventListener('click', e => { const c = e.target.closest('.clear'); if (c) { const i = c.parentElement.querySelector('input'); if (i) { i.value = ''; c.hidden = true; i.focus(); } } });
+</script>

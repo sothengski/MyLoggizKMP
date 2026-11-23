@@ -1,0 +1,7 @@
+<!-- @dsCard group="Overlays" height=360 subtitle="Note actions overflow menu" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [['Unpinned note', ui.menu(false)], ['Pinned note', ui.menu(true)], ['Item pressed', ui.menu(true, { pressed: 1 })],
+ ['Item hovered', ui.menu(false).replace('pk-mi pk-sl danger ', 'pk-mi pk-sl danger is-hovered ')]], 'top')]);
+</script>

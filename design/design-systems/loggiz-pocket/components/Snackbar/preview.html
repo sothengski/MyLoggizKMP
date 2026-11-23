@@ -1,0 +1,6 @@
+<!-- @dsCard group="Overlays" height=300 subtitle="Confirmation and error messages" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [['Success', ui.snack('Imported “Ideas”'), 'w'], ['Info', ui.snack('Note deleted'), 'w'], ['Error', ui.snack('Couldn’t import “Recipes.md”. The file isn’t readable text.', { error: true }), 'w'], ['Export', ui.snack('Exported “Weekend checklist.md”'), 'w']], 'top')]);
+</script>

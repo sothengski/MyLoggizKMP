@@ -1,0 +1,6 @@
+<!-- @dsCard group="Overlays" height=340 subtitle="No notes, start typing, no results" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [['No notes', ui.empty('notes'), 'w'], ['Search: start', ui.empty('start'), 'w'], ['Search: no results', ui.empty('none', 'sourdouhg'), 'w']], 'top')]);
+</script>

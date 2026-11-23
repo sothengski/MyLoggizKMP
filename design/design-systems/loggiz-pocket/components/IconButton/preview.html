@@ -1,0 +1,10 @@
+<!-- @dsCard group="Actions" height=300 subtitle="Tonal, standard, small" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([
+ doc.row('Tonal', doc.states(o => ui.iconBtn('import', 'Import a .md file', o))),
+ doc.row('Standard', doc.states(o => ui.iconBtn('back_ios', 'Back to notes', { tonal: false, ...o }))),
+ doc.row('Small (search clear)', doc.states(o => ui.iconBtn('close', 'Clear search', { tonal: false, cls: 'sm', ...o }))),
+]);
+</script>

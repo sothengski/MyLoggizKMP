@@ -1,0 +1,11 @@
+<!-- @dsCard group="Inputs" height=300 subtitle="Tappable task row in preview" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [
+ ['Unchecked', ui.task('Return library books', false), 'w'], ['Checked', ui.task('Farmers market before 10', true), 'w'],
+ ['Hovered', ui.task('Return library books', false, { state: 'is-hovered' }), 'w'], ['Pressed', ui.task('Return library books', false, { state: 'is-pressed' }), 'w'],
+ ['Focused', ui.task('Call grandma', false, { state: 'is-focused' }), 'w'], ['Long text', ui.task('Bike tune-up at <em>Spoke &amp; Chain</em>, then pick up the new inner tube on the way back', false), 'w'],
+], 'top')]);
+document.addEventListener('click', e => { const t = e.target.closest('.pk-task'); if (t) t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true'); });
+</script>

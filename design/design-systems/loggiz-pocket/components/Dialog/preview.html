@@ -1,0 +1,6 @@
+<!-- @dsCard group="Overlays" height=300 subtitle="Delete confirmation" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [['Default', ui.dialog('Weekend checklist')], ['Delete pressed', ui.dialog('Weekend checklist', { deleteState: 'is-pressed' })], ['Cancel focused, untitled note', ui.dialog('', { cancelState: 'is-focused' })]], 'top')]);
+</script>

@@ -1,0 +1,36 @@
+<!-- @dsCard height=320 -->
+<div class="cv">
+  <svg class="art" viewBox="480 0 480 320" width="480" height="320" aria-hidden="true">
+    <!-- blocks: c-primary slab 200×196 (r-xl), c-pinPeach 240×132 bleeding right, c-pinSage 112×112, c-pinButter 200×100, c-onSurface disc 48 (r-full)
+         arrangement: a two-column tile grid like the pinned notes, slab and peach bleeding off the top and right edges, gaps s-4
+         pattern: discs and pills from r-full, because Pocket is soft and tactile: checklist boxes on sage, preview-line pills on the slab
+         steps: s-4 16 gaps, s-3 12 pill gap; radii r-xl 24 tiles, r-full pills and discs -->
+    <rect class="b pri" x="520" y="-24" width="200" height="196"/>
+    <rect class="b peach" x="736" y="24" width="240" height="132"/>
+    <rect class="b sage" x="736" y="172" width="112" height="112"/>
+    <rect class="b butter" x="520" y="188" width="200" height="100"/>
+    <circle class="ink" cx="904" cy="228" r="24"/>
+    <rect class="pill on" x="544" y="100" width="128" height="12"/>
+    <rect class="pill on" x="544" y="124" width="88" height="12"/>
+    <rect class="pill on" x="544" y="148" width="104" height="12"/>
+    <circle class="disc" cx="768" cy="204" r="11"/>
+    <circle class="disc fill" cx="768" cy="240" r="11"/>
+    <rect class="pill dk" x="788" y="198" width="44" height="12"/>
+    <rect class="pill dk" x="788" y="234" width="36" height="12"/>
+    <rect class="pill pri2" x="544" y="216" width="120" height="44"/>
+  </svg>
+  <div class="txt"><h1>Loggiz<br>Pocket</h1><p>Soft, tactile Material 3 for a local-first Markdown notes app.</p></div>
+</div>
+<script>
+document.documentElement.style.background = 'var(--c-background)';
+const s = document.createElement('style');
+s.textContent = `.cv{position:relative;width:960px;height:320px;overflow:hidden;background:var(--c-background)}
+.art{position:absolute;left:480px;top:0}
+.b{rx:var(--r-xl)}.pri{fill:var(--c-primary)}.peach{fill:var(--c-pinPeach)}.sage{fill:var(--c-pinSage)}.butter{fill:var(--c-pinButter)}
+.ink{fill:var(--c-onSurface)}.pill{rx:var(--r-xs)}.on{fill:var(--c-primaryContainer)}.dk{fill:var(--c-onSurfaceVariant)}.pri2{fill:var(--c-primary);rx:22px}
+.disc{fill:none;stroke:var(--c-outline);stroke-width:2}.disc.fill{fill:var(--c-primary);stroke:var(--c-primary)}
+.txt{position:absolute;left:40px;bottom:32px;max-width:440px}
+.txt h1{margin:0;font:700 112px/.95 'Bricolage Grotesque','Figtree',system-ui,sans-serif;letter-spacing:-3px;color:var(--c-onSurface)}
+.txt p{margin:12px 0 0;font:400 14px/20px 'Figtree',system-ui,sans-serif;color:var(--c-onSurfaceVariant)}`;
+document.head.appendChild(s);
+</script>

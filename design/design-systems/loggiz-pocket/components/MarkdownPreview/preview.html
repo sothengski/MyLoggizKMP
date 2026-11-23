@@ -1,0 +1,8 @@
+<!-- @dsCard group="Content" height=900 subtitle="Rendered note body" -->
+<div id="root"></div>
+<script>
+const { ui, ic, doc, mk } = window.Pocket;
+doc.mount([doc.row('', [['Snippets & quotes', '<article class="pk-md">' + Pocket.md(Pocket.BASE.snippets.body) + '</article>', 'w'], ['Weekend checklist', '<article class="pk-md">' + Pocket.md(Pocket.BASE.weekend.body) + '</article>', 'w'],
+ ['Link: default / pressed', '<p class="pk-md"><a href="#">commonmark.org</a> &nbsp; <a href="#" class="is-pressed">commonmark.org</a></p>']], 'top')]);
+document.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); const t = e.target.closest('.pk-task'); if (t) t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true'); });
+</script>
