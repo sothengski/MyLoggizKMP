@@ -1,3 +1,6 @@
+@file:OptIn(ExperimentalWasmDsl::class)
+
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -17,7 +20,12 @@ kotlin {
             isStatic = true
         }
     }
-    
+
+    wasmJs {
+        browser()
+        binaries.executable()
+    }
+
     androidLibrary {
        namespace = "com.example.myloggizkmp.shared"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -37,6 +45,9 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
+        }
+        wasmJsMain.dependencies {
+            implementation(libs.kotlinx.browser)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
