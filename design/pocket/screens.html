@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loggiz Pocket Screens</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&family=Roboto:wght@500&display=swap">
+<link rel="stylesheet" href="pocket.css">
+<style>
+/* Layout: sticky header with feature tabs; per feature a live phone on the left and a grid of scaled screen variants on the right. */
+:root{
+  --page:#EAE7F2; --panel:#F5F3FA; --ink:#1C1929; --muted:#625C77; --line:#D9D4E6;
+  --chip:#FFFFFF; --chip-on:#1C1929; --chip-on-ink:#FFFFFF; --accent:#5847D1; --accent-soft:#E5E0FF; --accent-ink:#21156B;
+  --f-display:'Bricolage Grotesque','Figtree',system-ui,sans-serif; --f-text:'Figtree',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --page:#0E0D12; --panel:#16141C; --ink:#ECE8F5; --muted:#ADA7C0; --line:#2A2634;
+  --chip:#1F1C27; --chip-on:#ECE8F5; --chip-on-ink:#141219; --accent:#C5BCFF; --accent-soft:#3B3270; --accent-ink:#E5E0FF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#0E0D12; --panel:#16141C; --ink:#ECE8F5; --muted:#ADA7C0; --line:#2A2634;
+  --chip:#1F1C27; --chip-on:#ECE8F5; --chip-on-ink:#141219; --accent:#C5BCFF; --accent-soft:#3B3270; --accent-ink:#E5E0FF; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font:400 15px/1.5 var(--f-text);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--page)}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btnreset{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+.top{padding-block:28px 8px}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.brand h1{margin:0;font:700 clamp(28px,4vw,40px)/1.05 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.brand a{color:var(--accent);font-weight:600;font-size:14px;text-underline-offset:3px}
+.lede{margin:8px 0 0;max-width:68ch;color:var(--muted)}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding-block:10px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.tabs a:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.tabs a[aria-current="page"]{background:var(--chip-on);color:var(--chip-on-ink)}
+.tabs .n{font:500 12px/1 var(--f-text);opacity:.7}
+.ctls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px;gap:2px;border:1px solid var(--line)}
+.seg button{height:30px;padding:0 12px;border-radius:999px;font:600 13px/1 var(--f-text);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
+
+.feature{padding-block:28px 64px}
+.fhead{display:grid;gap:16px;margin-bottom:24px}
+@media (min-width:900px){.fhead{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:start}}
+.fhead h2{margin:0;font:700 30px/1.1 var(--f-display);letter-spacing:-.015em}
+.fhead p{margin:8px 0 0;color:var(--muted);max-width:56ch}
+.spec{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.spec li{display:flex;gap:10px}
+.spec li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:8px}
+
+.layout{display:grid;gap:32px}
+@media (min-width:1100px){.layout{grid-template-columns:330px minmax(0,1fr);align-items:start}}
+.live{background:var(--panel);border-radius:28px;padding:20px;display:grid;gap:12px}
+@media (min-width:1100px){.live{position:sticky;top:84px}}
+.live h3,.group h3{margin:0;font:600 18px/1.2 var(--f-display)}
+.live p{margin:0;font-size:13px;color:var(--muted)}
+
+.groups{display:grid;gap:36px;min-width:0}
+.group > h3{margin-bottom:4px}
+.group > p{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px 20px}
+.v{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.v figcaption{display:grid;gap:2px}
+.v .t{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.v b{font:600 15px/1.3 var(--f-text)}
+.v span{font-size:13px;line-height:1.4;color:var(--muted)}
+.reset{font:600 12px/1 var(--f-text);color:var(--accent);padding:4px 0;flex:none}
+.reset:hover{text-decoration:underline;text-underline-offset:3px}
+
+.frame{position:relative;width:100%;max-width:100%;aspect-ratio:413/872;overflow:hidden;border-radius:16%/7.5%}
+.frame > .host{position:absolute;left:0;top:0;width:413px;height:872px;transform-origin:0 0;transform:scale(var(--k,.6))}
+.live .frame{max-width:290px;margin:0 auto}
+
+.foot{border-top:1px solid var(--line);padding-block:20px 40px;font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top wrap">
+  <div class="brand"><h1>Loggiz Pocket Screens</h1><a href="https://claude.ai/artifact/GL3QKoQqd1iNi4p6sSRrij" target="_blank" rel="noopener">Open the design system ↗</a></div>
+  <p class="lede">Every screen and screen state of the notes list, the note and search, built from the Pocket design system. Every phone is live: tap cards, tick checklists, open menus and type. Use Reset to put a phone back in its state.</p>
+</header>
+
+<nav class="bar" aria-label="Features">
+  <div class="wrap">
+    <div class="tabs" id="tabs">
+      <a href="#notes-list">Notes list <span class="n" id="n-notes-list"></span></a>
+      <a href="#note">Note preview <span class="n" id="n-note"></span></a>
+      <a href="#search">Search <span class="n" id="n-search"></span></a>
+    </div>
+    <div class="ctls">
+      <span>Platform</span><div class="seg" id="plat"><button class="btnreset" data-v="ios" aria-pressed="true">iOS</button><button class="btnreset" data-v="android" aria-pressed="false">Android</button></div>
+      <span>Theme</span><div class="seg" id="theme"><button class="btnreset" data-v="light" aria-pressed="false">Light</button><button class="btnreset" data-v="dark" aria-pressed="false">Dark</button></div>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" id="main"></main>
+<footer class="wrap foot">Sample notes are examples, not real data. The file picker drawn on the import screens stands in for the system picker, which the app doesn't design.</footer>
+
+<script src="pocket.js"></script>
+<script>
+(() => {
+const P = window.Pocket;
+const blankPlus = () => P.DATASETS.withBlank();
+const FEATURES = {
+  'notes-list': {
+    title: 'Notes list',
+    intro: 'The home screen. Pinned notes sit on top as coloured tiles, then every other note by last edited.',
+    spec: ['Pinned notes first, then the rest by last edited', 'Each entry: title, preview, time since edit, pin', 'New note button and an icon-only import button', 'Entry to search; snackbar for import results', 'Empty state for a user with no notes'],
+    live: { notes: 'inuse' },
+    groups: [
+      { h: 'Content', p: 'How the list looks as people use the app.', v: [
+        ['In use', 'Two pinned tiles, then recent cards.', { notes: 'inuse' }],
+        ['First launch', 'The sample notes that show what Markdown can do.', { notes: 'first' }],
+        ['No pinned notes', 'Only the Recent section is shown.', { notes: 'unpinned' }],
+        ['Untitled, empty note', 'A note left blank shows “Untitled” and “No text yet”.', { notes: 'withBlank' }],
+      ]},
+      { h: 'Empty state', p: 'A new user who deleted every sample note.', v: [
+        ['No notes', 'Explains both ways to add a note.', { notes: 'none' }],
+      ]},
+      { h: 'Import', p: 'Import a single .md file; the user stays on the list.', v: [
+        ['Choosing a file', 'System file picker (stand-in).', { notes: 'inuse', sheet: true }],
+        ['Imported', 'The new note tops the unpinned notes. A second “Ideas” is allowed.', { notes: 'imported', snack: { text: 'Imported “Ideas”' } }],
+        ['Import failed', 'Error snackbar; nothing else changes.', { notes: 'inuse', snack: { text: 'Couldn’t import “Recipes.md”. The file isn’t readable text.', error: true } }],
+      ]},
+      { h: 'After deleting', p: 'Back on the list after confirming a delete.', v: [
+        ['Note deleted', '“Snippets & quotes” is gone from Recent.', { notes: 'deleted', snack: { text: 'Note deleted' } }],
+      ]},
+    ],
+  },
+  'note': {
+    title: 'Note preview',
+    intro: 'Where people read and write. Notes open in Preview: formatted Markdown with tickable checklists and links that open in the browser.',
+    spec: ['Title, editable in place', 'Preview: formatted text, tickable checklists', 'Edit: raw Markdown with the formatting toolbar', 'Switch between Edit and Preview', 'Pin or unpin, export as .md, delete with confirmation'],
+    live: { notes: 'inuse', screen: 'note', noteId: 'weekend' },
+    groups: [
+      { h: 'Preview', p: 'The formatted note.', v: [
+        ['Checklist', 'Tap a row to tick it; the Markdown changes too.', { screen: 'note', noteId: 'weekend' }],
+        ['Code, quotes, lists', 'Fenced code with a language label, quote panel, ordered list.', { screen: 'note', noteId: 'snippets' }],
+        ['Headings and links', 'A pinned note shows the Pinned chip.', { screen: 'note', noteId: 'welcome' }],
+        ['Empty note', 'Points to Edit to start writing.', { notes: blankPlus, screen: 'note', noteId: 'blank' }],
+      ]},
+      { h: 'Note actions', p: 'The More menu, its confirmation and the messages that follow.', v: [
+        ['Menu, pinned note', 'Unpin, Export, Delete.', { screen: 'note', noteId: 'weekend', menu: true }],
+        ['Menu, unpinned note', 'Pin to top, Export, Delete.', { screen: 'note', noteId: 'q4', menu: true }],
+        ['Delete confirmation', 'Names the note being deleted.', { screen: 'note', noteId: 'q4', dialog: true }],
+        ['Exported', 'Saved as a .md file named after the title.', { screen: 'note', noteId: 'weekend', snack: { text: 'Exported “Weekend checklist.md”' } }],
+        ['Pinned', 'Confirmation after Pin to top.', { notes: () => P.DATASETS.inuse().map(n => n.id === 'q4' ? { ...n, pinned: true } : n), screen: 'note', noteId: 'q4', snack: { text: 'Pinned to the top of your notes' } }],
+        ['Link tapped', 'Links leave the app for the browser.', { screen: 'note', noteId: 'welcome', snack: { text: 'Opening commonmark.org in your browser' } }],
+      ]},
+      { h: 'Edit mode', p: 'Raw Markdown with tinted symbols, the toolbar above the keyboard, and autosave.', v: [
+        ['Editing', 'Toolbar inserts the same Markdown you could type.', { screen: 'note', noteId: 'weekend', mode: 'edit' }],
+        ['New note', 'Opens empty, in Edit, ready to type.', { notes: blankPlus, screen: 'note', noteId: 'blank', mode: 'edit', focus: 'body' }],
+        ['Editing the title', 'The toolbar hides while the title has focus.', { screen: 'note', noteId: 'q4', focus: 'title' }],
+      ]},
+    ],
+  },
+  'search': {
+    title: 'Search',
+    intro: 'Full-text search over every title and note. Title matches rank above text matches, and every match is highlighted.',
+    spec: ['Search field, focused when the screen opens', 'Results with title and a highlighted snippet', '“In titles” above “In note text”', 'Empty states for “start typing” and “no results”'],
+    live: { notes: 'inuse', screen: 'search' },
+    groups: [
+      { h: 'Before typing', p: 'The field has focus and the keyboard is up.', v: [
+        ['Start typing', 'Explains what search looks through.', { screen: 'search', kb: true, focus: 'search' }],
+      ]},
+      { h: 'Results', p: 'Matches update on every keystroke.', v: [
+        ['Title and text matches', '“plan” finds a title and a line in a checklist.', { screen: 'search', query: 'plan' }],
+        ['Text matches only', 'Snippets start just before the match.', { screen: 'search', query: 'book' }],
+        ['Title matches only', 'Two notes can share a word in their titles.', { screen: 'search', query: 'ideas', kb: true }],
+      ]},
+      { h: 'No results', p: 'Suggests what to try next.', v: [
+        ['No matches', 'A misspelled word.', { screen: 'search', query: 'sourdouhg' }],
+      ]},
+    ],
+  },
+};
+
+/* Theme: follow the viewer's setting, let the toggle override it */
+const root = document.documentElement;
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+let themeChoice = root.getAttribute('data-theme');
+function applyTheme() {
+  const t = themeChoice || (mq.matches ? 'dark' : 'light');
+  root.setAttribute('data-theme', t);
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === t));
+}
+mq.addEventListener('change', () => { if (!themeChoice) applyTheme(); });
+document.getElementById('theme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; themeChoice = b.dataset.v; applyTheme(); });
+applyTheme();
+
+document.getElementById('plat').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#plat button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  P.setPlatform(b.dataset.v);
+});
+
+/* Scale each 413×872 phone to its frame */
+const ro = new ResizeObserver(entries => entries.forEach(en => en.target.style.setProperty('--k', en.contentRect.width / 413)));
+function mountPhone(frame, opts) {
+  frame.innerHTML = '';
+  const host = document.createElement('div'); host.className = 'host';
+  frame.appendChild(host);
+  const { notes, ...rest } = opts;
+  new P.Phone(host, { notes: notes || 'inuse', ...rest });
+  ro.observe(frame);
+}
+
+const esc = P.esc;
+Object.entries(FEATURES).forEach(([k, f]) => { const n = f.groups.reduce((a, g) => a + g.v.length, 0); document.getElementById('n-' + k).textContent = n; });
+
+function render(key) {
+  const f = FEATURES[key];
+  const main = document.getElementById('main');
+  main.innerHTML = `<section class="feature" aria-labelledby="fh">
+    <div class="fhead"><div><h2 id="fh">${f.title}</h2><p>${f.intro}</p></div><ul class="spec">${f.spec.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
+    <div class="layout">
+      <aside class="live"><h3>Try it</h3><p>The whole prototype, starting here. Every screen is reachable.</p><div class="frame" id="live"></div><button class="btnreset reset" data-reset="live">Reset</button></aside>
+      <div class="groups">${f.groups.map((g, gi) => `<section class="group"><h3>${g.h}</h3><p>${g.p}</p><div class="grid">${g.v.map((v, vi) => `
+        <figure class="v"><figcaption><div class="t"><b>${esc(v[0])}</b><button class="btnreset reset" data-reset="${gi}-${vi}" aria-label="Reset ${esc(v[0])}">Reset</button></div><span>${esc(v[1])}</span></figcaption><div class="frame" id="f-${gi}-${vi}"></div></figure>`).join('')}</div></section>`).join('')}</div>
+    </div></section>`;
+  mountPhone(document.getElementById('live'), f.live);
+  f.groups.forEach((g, gi) => g.v.forEach((v, vi) => mountPhone(document.getElementById(`f-${gi}-${vi}`), v[2])));
+  main.onclick = e => {
+    const r = e.target.closest('[data-reset]'); if (!r) return;
+    const id = r.dataset.reset;
+    if (id === 'live') return mountPhone(document.getElementById('live'), f.live);
+    const [gi, vi] = id.split('-').map(Number);
+    mountPhone(document.getElementById(`f-${id}`), f.groups[gi].v[vi][2]);
+  };
+  document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + key ? 'page' : 'false'));
+}
+function route() {
+  const key = location.hash.slice(1);
+  render(FEATURES[key] ? key : 'notes-list');
+}
+window.addEventListener('hashchange', () => { route(); document.getElementById('main').scrollIntoView({ block: 'start' }); });
+route();
+})();
+</script>
+</body>
+</html>
