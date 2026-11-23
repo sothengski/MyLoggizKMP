@@ -26,11 +26,13 @@
    -------------------------------------------------------------------------- */
 .pk-sl{position:relative;isolation:isolate}
 .pk-sl::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;pointer-events:none;transition:opacity .15s cubic-bezier(.2,0,0,1)}
+.pk-sl:hover::after,.pk-sl.is-hovered::after{opacity:.08}
+@media (hover:none){.pk-sl:hover::after{opacity:0}}
 .pk-sl:active::after,.pk-sl.is-pressed::after{opacity:.10}
 .pk-sl:focus-visible,.pk-sl.is-focused{outline:2px solid var(--c-primary);outline-offset:2px}
 .pk-sl:focus-visible::after,.pk-sl.is-focused::after{opacity:.10}
 .pk-sl:disabled{cursor:default}
-.pk-sl:disabled::after{opacity:0}
+.pk-sl:disabled::after,.pk-sl:disabled:hover::after{opacity:0}
 @media (prefers-reduced-motion:reduce){.pk-sl::after{transition:none}}
 
 /* ---------- Extended FAB ---------- */
