@@ -1,4 +1,4 @@
-// Loggiz Pocket — window.Pocket (components/bundle.js). Builders return HTML strings
+// MyLoggiz Pocket — window.Pocket (components/bundle.js). Builders return HTML strings
 // styled by components/bundle.css; they are documentation for the Compose components.
 
 export type State = '' | 'is-hovered' | 'is-pressed' | 'is-focused';

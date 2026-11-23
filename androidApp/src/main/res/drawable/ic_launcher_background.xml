@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo background: mint (bottom-left) to sky blue (top-right), sampled from the Loggiz logo. -->
+<!-- Logo background: mint (bottom-left) to sky blue (top-right), sampled from the MyLoggiz logo. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:angle="45"

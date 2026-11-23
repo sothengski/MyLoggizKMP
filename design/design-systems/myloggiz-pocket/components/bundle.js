@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Loggiz · Pocket design system — tokens, components and the phone prototype
+   MyLoggiz · Pocket design system — tokens, components and the phone prototype
    The token tables below are the single source of truth: they generate the
    CSS custom properties, the documentation tables and the contrast checks.
    ========================================================================== */
@@ -60,7 +60,7 @@ const TYPE = [
   { token: 'headlineMedium',slot: 'headlineMedium',role: 'Note title', fam: 'display', w: 700, size: 30, line: 36, track: -0.6, sample: 'Weekend checklist' },
   { token: 'headlineSmall', slot: 'headlineSmall', role: 'Markdown heading 1 (#)', fam: 'display', w: 700, size: 24, line: 30, track: -0.3, sample: 'Your notes stay here' },
   { token: 'titleLarge',    slot: 'titleLarge',    role: 'Markdown heading 2 (##), dialog and empty-state titles', fam: 'display', w: 600, size: 20, line: 26, track: -0.2, sample: 'Saturday' },
-  { token: 'titleMedium',   slot: 'titleMedium',   role: 'Pinned tile title', fam: 'display', w: 600, size: 17, line: 22, track: -0.1, sample: 'Welcome to Loggiz' },
+  { token: 'titleMedium',   slot: 'titleMedium',   role: 'Pinned tile title', fam: 'display', w: 600, size: 17, line: 22, track: -0.1, sample: 'Welcome to MyLoggiz' },
   { token: 'titleSmall',    slot: 'titleSmall',    role: 'Card and result titles, Markdown heading 3 (###)', fam: 'text', w: 600, size: 16, line: 22, track: 0, sample: 'Q4 planning call' },
   { token: 'bodyLarge',     slot: 'bodyLarge',     role: 'Note text in preview and edit, search input', fam: 'text', w: 400, size: 17, line: 27, track: 0, sample: 'Tick items in Preview. The text changes too.' },
   { token: 'bodyMedium',    slot: 'bodyMedium',    role: 'Card previews, snippets, dialog and snackbar text', fam: 'text', w: 400, size: 14, line: 20, track: 0.1, sample: 'Owners for each launch need to be named by Friday.' },
@@ -312,8 +312,8 @@ const ui = {
 /* ---------------- Sample data ---------------- */
 const NOW = Date.now();
 const BASE = {
-  welcome: { id: 'welcome', title: 'Welcome to Loggiz', pinned: true, ago: 4 * 24 * 60, body:
-`Loggiz keeps your notes as plain **Markdown**. Type the symbols as you write, then switch to *Preview* to read the note formatted.
+  welcome: { id: 'welcome', title: 'Welcome to MyLoggiz', pinned: true, ago: 4 * 24 * 60, body:
+`MyLoggiz keeps your notes as plain **Markdown**. Type the symbols as you write, then switch to *Preview* to read the note formatted.
 
 ## The basics
 - Start a line with \`#\` to make a heading

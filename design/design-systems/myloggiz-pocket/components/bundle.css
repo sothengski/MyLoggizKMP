@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&display=swap');
 /* ==========================================================================
-   Loggiz Pocket — component styles. Colour, spacing, radius and shadow come
+   MyLoggiz Pocket — component styles. Colour, spacing, radius and shadow come
    from tokens.css (--c-*, --s-*, --r-*, --e-*). Type shorthands are below
    because font stacks can't live in tokens.json values.
    ========================================================================== */

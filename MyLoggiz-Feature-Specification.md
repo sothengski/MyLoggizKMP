@@ -1,5 +1,5 @@
-# Loggiz: Feature Specification   
-@Loggiz • @Sotheng Ski   
+# MyLoggiz: Feature Specification   
+@MyLoggiz • @Sotheng Ski   
   
 ### Overview   
 The app is a local-first notes app: people write notes in Markdown, read them nicely formatted, and find any note quickly through search.   

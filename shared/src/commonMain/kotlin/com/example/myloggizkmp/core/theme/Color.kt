@@ -4,9 +4,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-// Loggiz Pocket palette, derived from the app logo: steel-blue documents for the accent,
+// MyLoggiz Pocket palette, derived from the app logo: steel-blue documents for the accent,
 // the mint-to-sky background for the neutral tint. Source of truth: the COLORS table in
-// design/pocket/pocket.js (mirrored in design/design-systems/loggiz-pocket/tokens.json).
+// design/pocket/pocket.js (mirrored in design/design-systems/myloggiz-pocket/tokens.json).
 // Secondary and tertiary are not Pocket tokens yet; they follow the logo's green
 // document and gold coin so Material components never fall back to the baseline purple.
 

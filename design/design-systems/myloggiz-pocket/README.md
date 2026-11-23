@@ -1,6 +1,6 @@
-# Loggiz Pocket
+# MyLoggiz Pocket
 
-Pocket is the design system for Loggiz, a local-first Markdown notes app for Android and iOS built with Compose Multiplatform on Material 3. It is soft and tactile: pinned notes become coloured tiles, everything else sits on rounded cards, and a large New note button keeps writing one tap away.
+Pocket is the design system for MyLoggiz, a local-first Markdown notes app for Android and iOS built with Compose Multiplatform on Material 3. It is soft and tactile: pinned notes become coloured tiles, everything else sits on rounded cards, and a large New note button keeps writing one tap away.
 
 Every value here comes from the Pocket token tables (`design/pocket/pocket.js`), which also drive the clickable screen prototypes. If a value here and in the app differ, the token table wins.
 
@@ -62,7 +62,7 @@ Twelve styles, named after their Material 3 `Typography` slots. Sizes are sp in 
 
 ## Colour
 
-Light is the primary theme; dark follows the system setting. Every token is named `c-<name>` and maps to a Material 3 `ColorScheme` slot or a custom `LoggizColors` value (noted in each token's usage).
+Light is the primary theme; dark follows the system setting. Every token is named `c-<name>` and maps to a Material 3 `ColorScheme` slot or a custom `MyLoggizColors` value (noted in each token's usage).
 
 ### Surfaces
 
@@ -158,5 +158,5 @@ Each preview shows every state the component can be in. The previews are live: h
 
 ## Using it in code
 
-- **Compose (app):** build `lightColorScheme` / `darkColorScheme` from the colour tables, a `Typography` from the type scale, and a `Shapes` from the radii; put the pinned-tile, inverse-error, selection and disabled colours in a `LoggizColors` CompositionLocal.
+- **Compose (app):** build `lightColorScheme` / `darkColorScheme` from the colour tables, a `Typography` from the type scale, and a `Shapes` from the radii; put the pinned-tile, inverse-error, selection and disabled colours in a `MyLoggizColors` CompositionLocal.
 - **Web prototypes:** load `tokens.css` and `components/bundle.css`; `components/bundle.js` defines `window.Pocket` with the HTML builders (`Pocket.ui.card(note)`, `Pocket.ui.btn('Delete', {kind: 'danger'})`, …) and `Pocket.Phone`, the clickable prototype.
