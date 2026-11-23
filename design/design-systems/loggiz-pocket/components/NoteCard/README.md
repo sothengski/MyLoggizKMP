@@ -8,4 +8,4 @@ The card for an unpinned note in the Recent section of the notes list.
 
 **Time format:** "Just now", "12 min ago", "3 h ago", "Yesterday", weekday within a week, then "Nov 2".
 
-**Rules:** cards stack with an `s-2` gap inside an `s-4` gutter; no dividers, no shadows.
+**Rules:** cards stack with an `s-2` gap inside an `s-4` gutter; no dividers, no shadows. The list ends with a count of all notes ("5 notes", "1 note") in `labelSmall` `c-onSurfaceVariant`, centred between two `s-8` hairlines in `c-outlineVariant`.

@@ -273,6 +273,7 @@ const ui = {
     return `<label class="pk-field ${o.state || ''}">${ic('search', 's20')}${inner}<button class="pk-iconbtn sm clear pk-sl" data-act="clear" aria-label="Clear search" ${query ? '' : 'hidden'} style="background:none">${ic('close', 's20')}</button></label>`;
   },
   label: t => `<div class="pk-label">${esc(t)}</div>`,
+  count: n => `<p class="pk-count">${n} ${n === 1 ? 'note' : 'notes'}</p>`,
   card: (n, o = {}) => {
     const p = plain(n.body);
     return `<button class="pk-card pk-sl ${o.state || ''}" data-act="open" data-id="${esc(n.id)}"><div class="top"><span class="ttl${n.title ? '' : ' untitled'}">${esc(n.title || 'Untitled')}</span><time>${ago(n.edited)}</time></div><div class="pv${p ? '' : ' empty'}">${esc(p) || 'No text yet'}</div></button>`;
@@ -439,10 +440,10 @@ class Phone {
 
   listView() {
     const all = sortNotes(this.notes), pinned = all.filter(n => n.pinned), rest = all.filter(n => !n.pinned);
-    return `<div class="pk-scroll"><header class="pk-listbar"><h1>Notes</h1><div class="acts">${ui.iconBtn('search', 'Search', { act: 'search' })}${ui.iconBtn('import', 'Import a .md file', { act: 'import' })}</div></header>
-      ${pinned.length ? ui.label('Pinned') + `<div class="pk-tiles">${pinned.map((n, i) => ui.tile(n, i)).join('')}</div>` : ''}
+    return `<header class="pk-listbar"><h1>Notes</h1><div class="acts">${ui.iconBtn('search', 'Search', { act: 'search' })}${ui.iconBtn('import', 'Import a .md file', { act: 'import' })}</div></header>
+      <div class="pk-scroll">${pinned.length ? ui.label('Pinned') + `<div class="pk-tiles">${pinned.map((n, i) => ui.tile(n, i)).join('')}</div>` : ''}
       ${rest.length ? ui.label('Recent') + `<div class="pk-cards">${rest.map(n => ui.card(n)).join('')}</div>` : ''}
-      ${all.length ? '' : ui.empty('notes')}<div style="height:96px"></div></div>${ui.fab()}`;
+      ${all.length ? ui.count(all.length) : ui.empty('notes')}<div style="height:96px"></div></div>${ui.fab()}`;
   }
   noteView() {
     const n = this.note; if (!n) { this.screen = 'list'; return this.listView(); }
