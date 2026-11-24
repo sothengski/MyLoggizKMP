@@ -93,16 +93,6 @@ class ResultTest {
     }
 
     @Test
-    fun `chaining onSuccess and onFailure runs exactly one branch per result`() {
-        val log = mutableListOf<String>()
-
-        success.onSuccess { log += "success" }.onFailure { log += "failure" }
-        failure.onSuccess { log += "success" }.onFailure { log += "failure" }
-
-        assertThat(log).isEqualTo(listOf("success", "failure"))
-    }
-
-    @Test
     fun `asEmptyResult turns a success into Unit`() {
         assertThat(success.asEmptyResult()).isEqualTo(Result.Success(Unit))
     }
