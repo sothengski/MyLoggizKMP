@@ -119,8 +119,10 @@ Versions live only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). 
 - Kotlin Multiplatform, targets **Android + iOS**
 - **Compose Multiplatform** for all UI, shared in `commonMain`, with Material 3 as the component base
 - **JetBrains Markdown** (`org.jetbrains:markdown`) for Markdown parsing. Don't use any other Markdown parser or renderer library.
+- **kotlinx-datetime** for relative times ("Edited 35 min ago") and any calendar-aware formatting.
+- **File picking for import/export:** no library. Hand-written `expect`/`actual` behind a common interface: Android Storage Access Framework, iOS `UIDocumentPickerViewController`.
 
-**From the project skills:**
+**From the project skills (only what the current spec needs):**
 
 | Concern | Library |
 | --- | --- |
@@ -131,16 +133,11 @@ Versions live only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). 
 | Serialization | KotlinX Serialization |
 | Async | Coroutines + Flow |
 | Local DB | Room KMP + `sqlite-bundled` (KSP) |
-| Preferences | DataStore |
 | Resources | Compose Multiplatform resources (strings, fonts, drawables) |
-| Logging | Kermit |
 | Time | `kotlin.time.Clock` (injected, faked in tests) |
-| Adaptive layouts | Material3 Adaptive (JetBrains) |
 | Testing | `kotlin.test`, AssertK, Turbine, `kotlinx-coroutines-test` (all `commonTest`) |
-| Android build | core library desugaring |
-| *Listed in skills, relevance to an offline app not confirmed* | Ktor Client, Coil, Moko Permissions, BuildKonfig, WorkManager, Google Services, Kover |
 
-Don't add a library that isn't in this table. If a feature needs one, propose it and wait for agreement. See *Open decisions*.
+**This table plus the list above is the complete stack.** The skills also show patterns for libraries this app doesn't use (networking, image loading, permissions, secrets, background work, …). Skip those parts. Never add a library that isn't listed here. If a spec feature truly needs one, propose it and wait for agreement.
 
 ---
 
@@ -184,14 +181,11 @@ Report the commands you ran and their result. If something fails, say so with th
 
 ## Open decisions (agree with us before acting)
 
-Ask about these when they become relevant. Record each answer here once it's agreed.
+Ask about these when they become relevant. Once one is agreed, move the answer into the right section above and delete it here.
 
-- **File picker for import/export** of single `.md` files (a library such as FileKit, or hand-written `expect`/`actual` with the Android Storage Access Framework and iOS document picker).
 - **Full-text search implementation** (Room FTS table vs. queries over the notes table) and how title-over-text ranking and snippet highlighting are produced.
-- **Relative time formatting** ("Edited 35 min ago"): whether `kotlinx-datetime` is needed.
 - **Fonts:** bundling Bricolage Grotesque, Figtree (incl. Italic 400) and JetBrains Mono as Compose resources.
 - **`wasmJs` target** in `:shared`: keep or drop (the app targets Android + iOS only).
 - **Module migration** from `:shared` to `:composeApp` + `:core:*` + `:feature:*` + `:build-logic`, and the proposed feature mapping above.
 - **Task-manager scaffold** (auth, tasks, categories, settings, i18n, flavors with API keys): remove or keep.
-- **Skill-listed libraries** marked "relevance not confirmed" in the tech stack.
 - **CI** (`.github/workflows/ci.yml`) still runs instrumented tests and Android lint: align it with this definition of done.
