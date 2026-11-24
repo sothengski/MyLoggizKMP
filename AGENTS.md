@@ -43,7 +43,8 @@ All UI comes from the local design files in [`design/`](design/). **Never make u
 
 Rules:
 - **Material 3 is the implementation base, the design is the look.** Per `kmp-compose-components`, design-system composables wrap the M3 component named in the design's component README (e.g. Fab → `ExtendedFloatingActionButton`). Colours, shapes, type, spacing, states and copy come from the Pocket design, never from M3 defaults.
-- Screens use only design-system composables from the design-system module. They don't use raw M3 or hand-built UI.
+- Screens use only design-system composables from the design-system module. They don't use raw M3 or hand-built UI. 
+- Material 3 is allowed only as the internal base of :core:designsystem components, restyled to match the designs exactly.
 - **Icons:** custom line icons from the design's Icon component only. Don't fall back silently to Material Icons, even though the components skill allows it. If an icon is missing, ask.
 - UI copy follows the design's *Content and voice* rules (sentence case, curly quotes around note names, verbs on buttons, no emoji).
 - **If a screen, component, state, icon, string or token you need isn't in `design/`, stop. Say exactly what's missing and ask how to proceed.** Don't approximate it.
@@ -62,28 +63,30 @@ iosApp/       Xcode project; builds the Shared framework via :shared:embedAndSig
 design/       designs (see above)
 gradle/libs.versions.toml   the only place versions are declared
 ```
+## Project structure
 
-### Target (from the `kmp-module-structure` skill)
+The repo is still the KMP template (`:shared`, `:androidApp`, `iosApp/`). The target layout follows the `kmp-module-structure` skill: `:shared` becomes `:composeApp`, and Gradle setup moves into `build-logic` convention plugins. Read that skill before adding a module.
 
-Feature-first, then layer: `presentation → domain ← data`. Features never depend on each other. Code shared by 2+ features moves to `:core:*`.
+| Module | Contains |
+|---|---|
+| `:composeApp` | App shell: nav host, Koin start, theme wiring, iOS `MainViewController` |
+| `:androidApp` | Thin Android shell: Activity, manifest |
+| `iosApp/` | Xcode entry point only |
+| `:core:domain` | shared model, repository interfaces, `Result` / `DataError` |
+| `:core:database` | Room database, entities, DAOs |
+| `:core:data` | Repository implementations, mappers |
+| `:core:files` | Our own file picking and saving for `.md` import/export (`expect`/`actual`: Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS) |
+| `:core:presentation` | `UiText`, `ObserveAsEvents`, shared UI helpers |
+| `:core:designsystem` | Theme, tokens, fonts, icon object, all reusable components, Markdown rendering components |
+| `:feature:<name>:{domain,data,presentation}` | `Myloggiz` list, `Myloggiz` screen (edit/preview, toolbar), pin, delete, import/export |
+| `:feature:search:{domain,data,presentation}` | Search screen |
 
-```
-:composeApp                       shared KMP app module: App(), nav graph wiring, Koin assembly
-:androidApp                       thin Android shell (depends on :composeApp only)
-:build-logic                      Gradle convention plugins (kmp.library, cmp.library, cmp.feature, cmp.application, room, …)
-:core:domain                      Result/DataError, shared models, repository interfaces
-:core:data                        shared data implementations
-:core:database                    Room DB used by more than one feature
-:core:presentation                UiText, ObserveAsEvents, shared UI logic
-:core:designsystem                Pocket theme, fonts, icons, all design-system composables
-:feature:<name>:domain|data|presentation
-```
+`:core:files` is its own module on purpose: it is reusable logic a library could provide, but we want full control over it. Features use it only through its interface.
 
-**Proposed mapping. Not agreed yet, confirm before building:** `:feature:notes` (list, note screen, import/export), `:feature:search`, with the `Note` model and repository interface in `:core:domain` and the Room notes DB in `:core:database`, because both features read notes. Moving from `:shared` to this layout is an open decision. Until it is agreed, put new code in `:shared` using the same package-level layering.
-
-Where to put things:
+Rules:
+- Feature-first, then layer: `presentation` → `domain` ← `data`. Domain depends on nothing but `:core:domain`. Features never depend on each other. Code shared by 2+ features moves to `:core:*`.
 - Composables for Pocket components → design-system module, `…/designsystem/components/`
-- Theme, colours, `MyLoggizColors`, typography, shapes, icons, fonts → design-system module (fonts and icon vectors under `composeResources/`)
+- Theme, colours, `MyLoggizColors`, Strings, drawables, typography, shapes, icons, fonts are Compose Multiplatform resources in the owning design-system module's `composeResources/`. No hardcoded user-facing text.
 - Screens (`<Feature>Root` + `<Feature>Screen`), ViewModel, State, Action, Event → that feature's `presentation`
 - Repository interfaces, domain models, errors → `domain`. Room entities, DAOs, mappers → `data` / `database`
 - Unit tests → `commonTest` of the module under test
@@ -94,7 +97,7 @@ Where to put things:
 
 Project skills live in [`.claude/skills/`](.claude/skills/). They hold our conventions. Invoke the matching skill **before** writing that kind of code, and follow it.
 
-| When you are… | Invoke |
+| When you are… | Use |
 | --- | --- |
 | Adding or moving a module, touching Gradle, the version catalog, convention plugins, CMP setup or Android previews | `kmp-module-structure` |
 | Building any composable that isn't a Root/Screen (design-system components, cards, toolbars, dialogs, …) | `kmp-compose-components` |
@@ -141,14 +144,24 @@ Versions live only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). 
 
 ---
 
+## Testing scope
+
+- Only local unit tests, written in `commonTest` following `kmp-unit-testing`, running on the Android host JVM and the iOS simulator.
+- UI tests, instrumented tests, integration tests, and end-to-end tests are out of scope. Don't write them and don't set up their infrastructure.
+
+---
+
 ## Definition of done
 
 A unit of work is done only when **all** of these hold:
 
-1. **Matches the spec and the designs.** No invented behaviour or UI. Every gap was raised as a question, and every assumption is listed in `## Assumptions`.
+1. Every composable (components and screens) has a `@Preview` for each distinct state it can be in (for example empty, filled, pinned, light, dark). The user checks the UI through these previews. Automated visual checks against the designs are out of scope.
+
+2. **Matches the spec and the designs.** No invented behaviour or UI. Every gap was raised as a question, and every assumption is listed in `## Assumptions`.
 2. **Follows the relevant skills** (see the skills map).
-3. **Android builds:** `./gradlew :androidApp:assembleDevDebug`
-4. **iOS builds:**
+3. **Android builds clean:** `./gradlew :androidApp:assembleDevDebug`
+4. **iOS builds clean:**
+   `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` (`:shared:` until the module is renamed) and
    ```
    xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
      -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
@@ -170,7 +183,7 @@ Report the commands you ran and their result. If something fails, say so with th
 
 ## Committing
 
-- When a unit of work meets the definition of done, **commit it automatically**. Don't wait to be asked.
+- When a unit of work meets the definition of done, **commit it automatically**. Don't wait to be asked. One logical change per commit.
 - Use the conventions of the `git-commit-message` skill: small atomic commits, Conventional Commits messages (`feat(notes): …`, `fix(search): …`, scope `design` for `design/` files). Since committing is automatic here, **skip the skill's per-commit approval step**.
 - **No `Co-Authored-By` or any AI attribution trailer.**
 - Stage only the files that belong to the unit of work. Leave unrelated working-tree changes alone.
@@ -189,3 +202,7 @@ Ask about these when they become relevant. Once one is agreed, move the answer i
 - **Module migration** from `:shared` to `:composeApp` + `:core:*` + `:feature:*` + `:build-logic`, and the proposed feature mapping above.
 - **Task-manager scaffold** (auth, tasks, categories, settings, i18n, flavors with API keys): remove or keep.
 - **CI** (`.github/workflows/ci.yml`) still runs instrumented tests and Android lint: align it with this definition of done.
+
+---
+
+
