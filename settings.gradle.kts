@@ -2,6 +2,7 @@ rootProject.name = "MyLoggizKMP"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             mavenContent {
@@ -29,4 +30,19 @@ dependencyResolutionManagement {
 }
 
 include(":androidApp")
-include(":shared")
+include(":composeApp")
+
+include(":core:domain")
+include(":core:data")
+include(":core:database")
+include(":core:files")
+include(":core:presentation")
+include(":core:designsystem")
+
+include(":feature:myloggiz:domain")
+include(":feature:myloggiz:data")
+include(":feature:myloggiz:presentation")
+
+include(":feature:search:domain")
+include(":feature:search:data")
+include(":feature:search:presentation")
