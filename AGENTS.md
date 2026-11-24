@@ -14,7 +14,7 @@ Four feature areas: **managing notes** (create, autosave, list sorted by last ed
 
 Read the spec before starting any feature. Its **Out of scope** list (sync, tags, folders, attachments, wiki links, version history, bulk import/export, encryption, …) is binding. Don't build any of it unless we ask.
 
-> ⚠️ **Stale material.** `README.md`, `context/sessions.md` and most of the code under `shared/src/commonMain` (auth, tasks, categories, settings, i18n, manual `AppModule` DI) come from an earlier task-manager scaffold. They do **not** describe this app. When they disagree with the spec or this file, the spec and this file win. Don't extend that scaffold. Don't delete it either unless asked (see Open decisions).
+> ⚠️ **Stale material.** `README.md` and `context/sessions.md` describe an earlier task-manager scaffold that has since been deleted. They do **not** describe this app. When they disagree with the spec or this file, the spec and this file win.
 
 ---
 
@@ -53,35 +53,34 @@ Rules:
 
 ## Where things live
 
-### Today
+The layout follows the `kmp-module-structure` skill. Read it before adding a module. All modules exist. Most are still empty skeletons waiting for their first code.
 
-```
-:androidApp   thin Android shell (MainActivity, manifest, flavors dev/staging/prod)
-:shared       KMP library — currently plays the role of :composeApp (all shared UI, logic, DI)
-              src/commonMain · androidMain · iosMain · wasmJsMain · commonTest · androidHostTest · iosTest
-iosApp/       Xcode project; builds the Shared framework via :shared:embedAndSignAppleFrameworkForXcode
-design/       designs (see above)
-gradle/libs.versions.toml   the only place versions are declared
-```
-## Project structure
-
-The repo is still the KMP template (`:shared`, `:androidApp`, `iosApp/`). The target layout follows the `kmp-module-structure` skill: `:shared` becomes `:composeApp`, and Gradle setup moves into `build-logic` convention plugins. Read that skill before adding a module.
-
-| Module | Contains |
-|---|---|
-| `:composeApp` | App shell: nav host, Koin start, theme wiring, iOS `MainViewController` |
-| `:androidApp` | Thin Android shell: Activity, manifest |
-| `iosApp/` | Xcode entry point only |
-| `:core:domain` | shared model, repository interfaces, `Result` / `DataError` |
-| `:core:database` | Room database, entities, DAOs |
-| `:core:data` | Repository implementations, mappers |
-| `:core:files` | Our own file picking and saving for `.md` import/export (`expect`/`actual`: Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS) |
-| `:core:presentation` | `UiText`, `ObserveAsEvents`, shared UI helpers |
-| `:core:designsystem` | Theme, tokens, fonts, icon object, all reusable components, Markdown rendering components |
-| `:feature:<name>:{domain,data,presentation}` | `Myloggiz` list, `Myloggiz` screen (edit/preview, toolbar), pin, delete, import/export |
-| `:feature:search:{domain,data,presentation}` | Search screen |
+| Module | Contains | Convention plugin |
+|---|---|---|
+| `:composeApp` | App shell: `App()`, Koin start (`di/InitKoin.kt`), nav host and theme wiring (later), iOS `MainViewController`. Builds the static `ComposeApp` framework for iosApp | `cmp.application` |
+| `:androidApp` | Thin Android shell: `MainActivity`, `MyLoggizApplication` (starts Koin), manifest, launcher icons | `android.application.compose` |
+| `iosApp/` | Xcode entry point only (`iOSApp.swift` starts Koin) | — |
+| `:core:domain` | Shared models, repository interfaces, `Result` / `EmptyResult` / `Error` / `DataError` | `kmp.library` |
+| `:core:database` | Room database, entities, DAOs (Room not wired yet) | `kmp.library` |
+| `:core:data` | Repository implementations, mappers | `kmp.library` |
+| `:core:files` | Our own file picking and saving for `.md` import/export (`expect`/`actual`: Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS) | `kmp.library` |
+| `:core:presentation` | `UiText`, `ObserveAsEvents`, shared error → `UiText` mappings, shared UI helpers | `cmp.library` |
+| `:core:designsystem` | Pocket theme, tokens, fonts, icon object, all reusable components, Markdown rendering components. Brand logo in `composeResources/drawable/` | `cmp.library` |
+| `:feature:myloggiz:{domain,data,presentation}` | Notes list, note screen (edit/preview, toolbar), pin, delete, import/export | `kmp.library` / `kmp.library` / `cmp.feature` |
+| `:feature:search:{domain,data,presentation}` | Search screen | `kmp.library` / `kmp.library` / `cmp.feature` |
 
 `:core:files` is its own module on purpose: it is reusable logic a library could provide, but we want full control over it. Features use it only through its interface.
+
+**Build setup:**
+- Convention plugins live in [`build-logic/convention/`](build-logic/convention/). Module build files only apply a plugin and list project dependencies.
+- `cmp.feature` already adds `:core:domain`, `:core:presentation`, `:core:designsystem`, Koin, lifecycle, saved state and navigation.
+- Every KMP module targets Android (minSdk 26) plus `iosArm64` and `iosSimulatorArm64`. There is no x86_64 simulator, desktop or web target.
+- Room and KSP get their own convention plugin when `:core:database` gets its first entity.
+
+**Packages:**
+- Every module's package and Android namespace is `com.sothengski.myloggiz` + the module path, e.g. `:core:domain` → `com.sothengski.myloggiz.core.domain`, `:feature:search:presentation` → `com.sothengski.myloggiz.feature.search.presentation`.
+- A module's Compose `Res` class lives in `<that package>.generated.resources`.
+- Inside a module, add sub-packages by concern (`model/`, `repository/`, `components/`, `di/`, …) only when they hold something.
 
 Rules:
 - Feature-first, then layer: `presentation` → `domain` ← `data`. Domain depends on nothing but `:core:domain`. Features never depend on each other. Code shared by 2+ features moves to `:core:*`.
@@ -155,25 +154,23 @@ Versions live only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). 
 
 A unit of work is done only when **all** of these hold:
 
-1. Every composable (components and screens) has a `@Preview` for each distinct state it can be in (for example empty, filled, pinned, light, dark). The user checks the UI through these previews. Automated visual checks against the designs are out of scope.
-
+1. **Previews.** Every composable (components and screens) has a `@Preview` for each distinct state it can be in (for example empty, filled, pinned, light, dark). The user checks the UI through these previews. Automated visual checks against the designs are out of scope.
 2. **Matches the spec and the designs.** No invented behaviour or UI. Every gap was raised as a question, and every assumption is listed in `## Assumptions`.
-2. **Follows the relevant skills** (see the skills map).
-3. **Android builds clean:** `./gradlew :androidApp:assembleDevDebug`
-4. **iOS builds clean:**
-   `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` (`:shared:` until the module is renamed) and
+3. **Follows the relevant skills** (see the skills map).
+4. **Android builds clean:** `./gradlew :androidApp:assembleDebug`
+5. **iOS builds clean:** `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` (fast check while iterating) and
    ```
    xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
      -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
      CODE_SIGNING_ALLOWED=NO build -quiet
    ```
-   `ARCHS=arm64` is required: Gradle only configures `iosArm64` and `iosSimulatorArm64`, so the default x86_64 slice fails. (Use `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64` as a faster check while iterating.)
-5. **Local unit tests pass on both platforms:** new or changed logic has unit tests per `kmp-unit-testing`, and these are green:
+   `ARCHS=arm64` is required: Gradle only configures `iosArm64` and `iosSimulatorArm64`, so the default x86_64 slice fails.
+6. **Local unit tests pass on both platforms:** new or changed logic has unit tests per `kmp-unit-testing`, and these are green for every module:
    ```
-   ./gradlew :shared:testAndroidHostTest :shared:iosSimulatorArm64Test
+   ./gradlew testAndroidHostTest iosSimulatorArm64Test
    ```
-   Once modules split, run the same two tasks for every affected module.
-6. **Committed** (see below).
+   A module with no tests reports success too. Check that the module you changed shows up under `build/test-results/`.
+7. **Committed** (see below).
 
 **Unit tests only.** Don't write or run UI tests, Compose UI tests, instrumented/device tests, integration tests (real Room, file system, network) or end-to-end tests. They are out of scope for this project. Snapshot and screenshot tests are out of scope too. Mutation testing runs only when we ask.
 
@@ -198,10 +195,10 @@ Ask about these when they become relevant. Once one is agreed, move the answer i
 
 - **Full-text search implementation** (Room FTS table vs. queries over the notes table) and how title-over-text ranking and snippet highlighting are produced.
 - **Fonts:** bundling Bricolage Grotesque, Figtree (incl. Italic 400) and JetBrains Mono as Compose resources.
-- **`wasmJs` target** in `:shared`: keep or drop (the app targets Android + iOS only).
-- **Module migration** from `:shared` to `:composeApp` + `:core:*` + `:feature:*` + `:build-logic`, and the proposed feature mapping above.
-- **Task-manager scaffold** (auth, tasks, categories, settings, i18n, flavors with API keys): remove or keep.
-- **CI** (`.github/workflows/ci.yml`) still runs instrumented tests and Android lint: align it with this definition of done.
+- **compileSdk 37.** Lifecycle 2.11.0 (stable) and navigation 2.10.x need compileSdk 37, which isn't installed. Until we move to 37, the catalog pins lifecycle `2.11.0-beta01` and navigation `2.9.2`. Don't bump them on your own.
+- **Custom colours vs. `CompositionLocal`.** The design README puts pinned-tile, inverse-error and other extra colours in a `MyLoggizColors` CompositionLocal, but `kmp-compose-architecture` says no custom `CompositionLocal`s. Decide before building the Pocket theme.
+- **Generic error copy.** `DataError.Local` (`DISK_FULL`, `NOT_FOUND`, `UNKNOWN`) has no user-facing text in the design, so there is no `DataError.toUiText()` yet. Ask for the wording before adding it.
+- **CI** (`.github/workflows/ci.yml`) still runs Android lint, which isn't part of the definition of done: keep or drop.
 
 ---
 
