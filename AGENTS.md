@@ -1,0 +1,197 @@
+# MyLoggiz — agent guide
+
+> `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md` only.
+
+## What we are building
+
+MyLoggiz is a **local-first Markdown notes app for Android and iOS**. People write notes in Markdown, read them formatted, and find any note fast through search. It is fully offline: no account, no server, no sync. Notes live on the device and can be imported or exported one at a time as plain `.md` files.
+
+Four feature areas: **managing notes** (create, autosave, list sorted by last edited, pin, delete with confirmation), **writing in Markdown** (raw editor, formatting toolbar, edit/preview toggle, tickable checklists and tappable links in preview), **search** (full-text, title matches rank first, highlighted snippets), and **import/export** (single `.md` file in, single `.md` file out). Three screens (Notes list, Note, Search) and one dialog (Delete confirmation).
+
+**The feature specification is the source of truth for behaviour:**
+- Local: [`MyLoggiz-Feature-Specification.md`](MyLoggiz-Feature-Specification.md)
+- Pinned version: <https://github.com/sothengski/MyLoggizKMP/blob/2e0064b6007243ddf881312d88604adf92e73f9c/MyLoggiz-Feature-Specification.md>
+
+Read the spec before starting any feature. Its **Out of scope** list (sync, tags, folders, attachments, wiki links, version history, bulk import/export, encryption, …) is binding. Don't build any of it unless we ask.
+
+> ⚠️ **Stale material.** `README.md`, `context/sessions.md` and most of the code under `shared/src/commonMain` (auth, tasks, categories, settings, i18n, manual `AppModule` DI) come from an earlier task-manager scaffold. They do **not** describe this app. When they disagree with the spec or this file, the spec and this file win. Don't extend that scaffold. Don't delete it either unless asked (see Open decisions).
+
+---
+
+## Never assume. Surface every assumption.
+
+- **Never invent product behaviour, UI, copy or scope.** If the spec, the designs or this file don't answer a question, stop and ask.
+- If you must make an assumption to keep moving (a small, reversible technical choice), make it, then report it.
+- **Every response that involved an assumption ends with an `## Assumptions` section.** List each one as: *what I assumed* · *why* · *what changes if you disagree*. Keep it separate from the summary so we can intervene. Challenge us there too if something in our request looks wrong.
+- Don't bury assumptions in code comments or commit messages only.
+
+---
+
+## Design is the single source of truth for UI
+
+All UI comes from the local design files in [`design/`](design/). **Never make up UI.** Never drop in a default-styled Material 3 component where a designed one belongs.
+
+| Where | What it is |
+| --- | --- |
+| [`design/pocket/pocket.js`](design/pocket/pocket.js) | **Token tables** (colour, type, spacing, radius, elevation). These win over everything else if values differ. |
+| [`design/design-systems/myloggiz-pocket/README.md`](design/design-systems/myloggiz-pocket/README.md) | The **MyLoggiz Pocket** design system: principles, content and voice, fonts, type scale, colours (light and dark), spacing, states, iconography, and how to map it to Compose. |
+| [`design/design-systems/myloggiz-pocket/tokens.json`](design/design-systems/myloggiz-pocket/tokens.json) / [`tokens.css`](design/design-systems/myloggiz-pocket/tokens.css) | Machine-readable tokens. |
+| `design/design-systems/myloggiz-pocket/components/<Name>/README.md` + `preview.html` | One folder per component (anatomy, every state, rules, the Compose base to use). Components: Button, ChecklistItem, Dialog, EditPreviewToggle, EmptyState, Fab, FormattingToolbar, Icon, IconButton, MarkdownEditor, MarkdownPreview, Menu, NoteCard, NoteMeta, PinnedTile, SearchField, SearchResult, SectionLabel, Snackbar, TopBars. (`Cover` has a preview but no README.) |
+| [`design/pocket/screens.html`](design/pocket/screens.html) | Clickable prototypes of every screen and state. Open in a browser. |
+| [`design/brand/`](design/brand/) | Logo and app icon. |
+| [`design/variants.html`](design/variants.html) | **Rejected** design directions (Margin, Highlighter) plus Pocket. Only **Pocket** is canonical. Never take anything from Margin or Highlighter. |
+
+Rules:
+- **Material 3 is the implementation base, the design is the look.** Per `kmp-compose-components`, design-system composables wrap the M3 component named in the design's component README (e.g. Fab → `ExtendedFloatingActionButton`). Colours, shapes, type, spacing, states and copy come from the Pocket design, never from M3 defaults.
+- Screens use only design-system composables from the design-system module. They don't use raw M3 or hand-built UI.
+- **Icons:** custom line icons from the design's Icon component only. Don't fall back silently to Material Icons, even though the components skill allows it. If an icon is missing, ask.
+- UI copy follows the design's *Content and voice* rules (sentence case, curly quotes around note names, verbs on buttons, no emoji).
+- **If a screen, component, state, icon, string or token you need isn't in `design/`, stop. Say exactly what's missing and ask how to proceed.** Don't approximate it.
+
+---
+
+## Where things live
+
+### Today
+
+```
+:androidApp   thin Android shell (MainActivity, manifest, flavors dev/staging/prod)
+:shared       KMP library — currently plays the role of :composeApp (all shared UI, logic, DI)
+              src/commonMain · androidMain · iosMain · wasmJsMain · commonTest · androidHostTest · iosTest
+iosApp/       Xcode project; builds the Shared framework via :shared:embedAndSignAppleFrameworkForXcode
+design/       designs (see above)
+gradle/libs.versions.toml   the only place versions are declared
+```
+
+### Target (from the `kmp-module-structure` skill)
+
+Feature-first, then layer: `presentation → domain ← data`. Features never depend on each other. Code shared by 2+ features moves to `:core:*`.
+
+```
+:composeApp                       shared KMP app module: App(), nav graph wiring, Koin assembly
+:androidApp                       thin Android shell (depends on :composeApp only)
+:build-logic                      Gradle convention plugins (kmp.library, cmp.library, cmp.feature, cmp.application, room, …)
+:core:domain                      Result/DataError, shared models, repository interfaces
+:core:data                        shared data implementations
+:core:database                    Room DB used by more than one feature
+:core:presentation                UiText, ObserveAsEvents, shared UI logic
+:core:designsystem                Pocket theme, fonts, icons, all design-system composables
+:feature:<name>:domain|data|presentation
+```
+
+**Proposed mapping. Not agreed yet, confirm before building:** `:feature:notes` (list, note screen, import/export), `:feature:search`, with the `Note` model and repository interface in `:core:domain` and the Room notes DB in `:core:database`, because both features read notes. Moving from `:shared` to this layout is an open decision. Until it is agreed, put new code in `:shared` using the same package-level layering.
+
+Where to put things:
+- Composables for Pocket components → design-system module, `…/designsystem/components/`
+- Theme, colours, `MyLoggizColors`, typography, shapes, icons, fonts → design-system module (fonts and icon vectors under `composeResources/`)
+- Screens (`<Feature>Root` + `<Feature>Screen`), ViewModel, State, Action, Event → that feature's `presentation`
+- Repository interfaces, domain models, errors → `domain`. Room entities, DAOs, mappers → `data` / `database`
+- Unit tests → `commonTest` of the module under test
+
+---
+
+## Skills: which to invoke when
+
+Project skills live in [`.claude/skills/`](.claude/skills/). They hold our conventions. Invoke the matching skill **before** writing that kind of code, and follow it.
+
+| When you are… | Invoke |
+| --- | --- |
+| Adding or moving a module, touching Gradle, the version catalog, convention plugins, CMP setup or Android previews | `kmp-module-structure` |
+| Building any composable that isn't a Root/Screen (design-system components, cards, toolbars, dialogs, …) | `kmp-compose-components` |
+| Creating a screen, ViewModel, State/Action/Event, UiText mapping, or handling process death | `kmp-presentation-mvi` |
+| Structuring a screen for recomposition, state ownership, side effects, lazy lists, TextField state | `kmp-compose-architecture` |
+| Writing a repository, data source, Room entity/DAO, mapper or migration | `kmp-data-layer` |
+| Defining `Result`, error types, or success/failure flows anywhere | `kmp-error-handling` |
+| Setting up Koin, adding a DI module, injecting a ViewModel or dependency | `kmp-di-koin` |
+| Adding routes, nav graphs, or cross-feature navigation | `kmp-navigation` |
+| Writing or reviewing unit tests (every change with logic) | `kmp-unit-testing` |
+| Committing | `git-commit-message` (global skill, see *Committing*) |
+
+The skills mention other skills that **don't exist in this project**: `kmp-integration-testing`, `kmp-ui-testing`, `kmp-kover-setup`, `kotlin-mutation-testing`, `figma-to-android-vector`, `android-background`, `compose-adaptive-layouts`. Don't look for or invoke them. Integration and UI testing are out of scope. Icons come from `design/`, not Figma.
+
+---
+
+## Tech stack
+
+Versions live only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). Never hard-code a version in a build file.
+
+**Agreed with us:**
+- Kotlin Multiplatform, targets **Android + iOS**
+- **Compose Multiplatform** for all UI, shared in `commonMain`, with Material 3 as the component base
+- **JetBrains Markdown** (`org.jetbrains:markdown`) for Markdown parsing. Don't use any other Markdown parser or renderer library.
+
+**From the project skills:**
+
+| Concern | Library |
+| --- | --- |
+| Build | Gradle 9 + AGP KMP library plugin (`com.android.kotlin.multiplatform.library`), `:build-logic` convention plugins |
+| DI | Koin (`koin-core`, `koin-compose`, `koin-compose-viewmodel`, `koin-android`) |
+| Presentation | JetBrains lifecycle multiplatform (`lifecycle-viewmodel`, `-viewmodel-compose`, `-runtime-compose`, `-viewmodel-savedstate`), MVI |
+| Navigation | JetBrains `navigation-compose`, type-safe `@Serializable` routes |
+| Serialization | KotlinX Serialization |
+| Async | Coroutines + Flow |
+| Local DB | Room KMP + `sqlite-bundled` (KSP) |
+| Preferences | DataStore |
+| Resources | Compose Multiplatform resources (strings, fonts, drawables) |
+| Logging | Kermit |
+| Time | `kotlin.time.Clock` (injected, faked in tests) |
+| Adaptive layouts | Material3 Adaptive (JetBrains) |
+| Testing | `kotlin.test`, AssertK, Turbine, `kotlinx-coroutines-test` (all `commonTest`) |
+| Android build | core library desugaring |
+| *Listed in skills, relevance to an offline app not confirmed* | Ktor Client, Coil, Moko Permissions, BuildKonfig, WorkManager, Google Services, Kover |
+
+Don't add a library that isn't in this table. If a feature needs one, propose it and wait for agreement. See *Open decisions*.
+
+---
+
+## Definition of done
+
+A unit of work is done only when **all** of these hold:
+
+1. **Matches the spec and the designs.** No invented behaviour or UI. Every gap was raised as a question, and every assumption is listed in `## Assumptions`.
+2. **Follows the relevant skills** (see the skills map).
+3. **Android builds:** `./gradlew :androidApp:assembleDevDebug`
+4. **iOS builds:**
+   ```
+   xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
+     -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+     CODE_SIGNING_ALLOWED=NO build -quiet
+   ```
+   `ARCHS=arm64` is required: Gradle only configures `iosArm64` and `iosSimulatorArm64`, so the default x86_64 slice fails. (Use `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64` as a faster check while iterating.)
+5. **Local unit tests pass on both platforms:** new or changed logic has unit tests per `kmp-unit-testing`, and these are green:
+   ```
+   ./gradlew :shared:testAndroidHostTest :shared:iosSimulatorArm64Test
+   ```
+   Once modules split, run the same two tasks for every affected module.
+6. **Committed** (see below).
+
+**Unit tests only.** Don't write or run UI tests, Compose UI tests, instrumented/device tests, integration tests (real Room, file system, network) or end-to-end tests. They are out of scope for this project. Snapshot and screenshot tests are out of scope too. Mutation testing runs only when we ask.
+
+Report the commands you ran and their result. If something fails, say so with the output. Never claim done on an unverified build.
+
+---
+
+## Committing
+
+- When a unit of work meets the definition of done, **commit it automatically**. Don't wait to be asked.
+- Use the conventions of the `git-commit-message` skill: small atomic commits, Conventional Commits messages (`feat(notes): …`, `fix(search): …`, scope `design` for `design/` files). Since committing is automatic here, **skip the skill's per-commit approval step**.
+- **No `Co-Authored-By` or any AI attribution trailer.**
+- Stage only the files that belong to the unit of work. Leave unrelated working-tree changes alone.
+- Commit on the current branch, locally. **Never push** without asking.
+- Don't commit a failing build or red tests. Don't commit secrets (`.env`, `local.properties`, keystores).
+
+---
+
+## Open decisions (agree with us before acting)
+
+Ask about these when they become relevant. Record each answer here once it's agreed.
+
+- **File picker for import/export** of single `.md` files (a library such as FileKit, or hand-written `expect`/`actual` with the Android Storage Access Framework and iOS document picker).
+- **Full-text search implementation** (Room FTS table vs. queries over the notes table) and how title-over-text ranking and snippet highlighting are produced.
+- **Relative time formatting** ("Edited 35 min ago"): whether `kotlinx-datetime` is needed.
+- **Fonts:** bundling Bricolage Grotesque, Figtree (incl. Italic 400) and JetBrains Mono as Compose resources.
+- **`wasmJs` target** in `:shared`: keep or drop (the app targets Android + iOS only).
+- **Module migration** from `:shared` to `:composeApp` + `:core:*` + `:feature:*` + `:build-logic`, and the proposed feature mapping above.
+- **Task-manager scaffold** (auth, tasks, categories, settings, i18n, flavors with API keys): remove or keep.
+- **Skill-listed libraries** marked "relevance not confirmed" in the tech stack.
+- **CI** (`.github/workflows/ci.yml`) still runs instrumented tests and Android lint: align it with this definition of done.
