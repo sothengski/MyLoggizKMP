@@ -34,4 +34,31 @@
     <!-- NoteMeta, PinnedTile -->
     <string name="pinned">Pinned</string>
     <string name="saved">Saved</string>
+
+    <!-- Menu -->
+    <string name="menu_pin">Pin to top</string>
+    <string name="menu_unpin">Unpin</string>
+    <string name="menu_export">Export as .md</string>
+    <string name="menu_delete">Delete note</string>
+
+    <!-- Dialog -->
+    <string name="delete_dialog_title">Delete “%1$s”?</string>
+    <string name="delete_dialog_text">This note will be removed from this device. You can’t undo this.</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+
+    <!-- EmptyState -->
+    <string name="empty_notes_title">No notes yet</string>
+    <string name="empty_notes_text">Tap New note to start writing, or bring in a .md file with the import button.</string>
+    <string name="empty_search_title">Search your notes</string>
+    <string name="empty_search_text">Type a word to look through every title and note.</string>
+    <string name="empty_no_results_title">No notes match “%1$s”</string>
+    <string name="empty_no_results_text">Check the spelling, or try a shorter word.</string>
+
+    <!-- TopBars -->
+    <string name="notes_title">Notes</string>
+    <string name="action_search">Search</string>
+    <string name="action_import">Import a .md file</string>
+    <string name="action_back_to_notes">Back to notes</string>
+    <string name="action_more">More actions</string>
 </resources>
