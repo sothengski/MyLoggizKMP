@@ -161,3 +161,11 @@ private fun FormattingToolbarDisabledPreview() = PocketPreview { FormattingToolb
 @Preview(name = "Dark", widthDp = 393)
 @Composable
 private fun FormattingToolbarDarkPreview() = PocketPreview(darkTheme = true) { FormattingToolbar(onToolClick = {}) }
+
+/**
+ * A 360dp phone: the toolbar gets 344dp (8dp screen margins) but its tools need
+ * 360dp, so the last tool is cut off. Open question: the design has no narrow layout.
+ */
+@Preview(name = "360dp phone: overflows (open question)", widthDp = 376)
+@Composable
+private fun FormattingToolbarNarrowPreview() = PocketPreview { FormattingToolbar(onToolClick = {}) }

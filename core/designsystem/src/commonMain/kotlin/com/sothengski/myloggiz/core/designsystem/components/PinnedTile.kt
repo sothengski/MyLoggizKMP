@@ -27,6 +27,7 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.pinned
 import com.sothengski.myloggiz.core.designsystem.generated.resources.untitled
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
 import com.sothengski.myloggiz.core.designsystem.theme.MyLoggizTheme
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
@@ -160,3 +161,7 @@ private fun PinnedTileDarkPreview() = PocketPreview(darkTheme = true) { PinnedTi
 @Preview(name = "Wide", widthDp = 840)
 @Composable
 private fun PinnedTileWidePreview() = PocketPreview { PinnedTileGrid() }
+
+@Preview(name = "Font scale 2x", widthDp = 393)
+@Composable
+private fun PinnedTileLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { PinnedTileGrid() }

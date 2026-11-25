@@ -41,6 +41,7 @@ import com.sothengski.myloggiz.core.designsystem.markdown.InlineSpan
 import com.sothengski.myloggiz.core.designsystem.markdown.MarkdownBlock
 import com.sothengski.myloggiz.core.designsystem.markdown.MarkdownDocument
 import com.sothengski.myloggiz.core.designsystem.theme.MyLoggizTheme
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSpacing
@@ -370,3 +371,7 @@ private fun MarkdownPreviewSnippetsDarkPreview() = PocketPreview(darkTheme = tru
 @Preview(name = "Empty, dark", widthDp = 393)
 @Composable
 private fun MarkdownPreviewEmptyDarkPreview() = PocketPreview(darkTheme = true) { PreviewSample("") }
+
+@Preview(name = "Weekend, font scale 2x", widthDp = 393, heightDp = 1200)
+@Composable
+private fun MarkdownPreviewLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { PreviewSample(SampleWeekend) }

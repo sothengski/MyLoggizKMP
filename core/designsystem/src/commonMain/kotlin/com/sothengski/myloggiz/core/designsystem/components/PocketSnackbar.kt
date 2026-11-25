@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
 import com.sothengski.myloggiz.core.designsystem.theme.MyLoggizTheme
 import com.sothengski.myloggiz.core.designsystem.theme.PocketElevation
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
@@ -125,3 +126,7 @@ private fun PocketSnackbarPreview() = PocketPreview { SnackbarStates() }
 @Preview(name = "Dark", widthDp = 360)
 @Composable
 private fun PocketSnackbarDarkPreview() = PocketPreview(darkTheme = true) { SnackbarStates() }
+
+@Preview(name = "Font scale 2x", widthDp = 360)
+@Composable
+private fun PocketSnackbarLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { SnackbarStates() }

@@ -32,6 +32,7 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.action_more
 import com.sothengski.myloggiz.core.designsystem.generated.resources.action_search
 import com.sothengski.myloggiz.core.designsystem.generated.resources.notes_title
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSpacing
 import org.jetbrains.compose.resources.stringResource
@@ -205,3 +206,7 @@ private fun TopBarsDarkPreview() = PocketPreview(darkTheme = true) { TopBarsSamp
 @Preview(name = "Compact width", widthDp = 320)
 @Composable
 private fun TopBarsCompactPreview() = PocketPreview { TopBarsSample() }
+
+@Preview(name = "Font scale 2x", widthDp = 393)
+@Composable
+private fun TopBarsLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { TopBarsSample() }

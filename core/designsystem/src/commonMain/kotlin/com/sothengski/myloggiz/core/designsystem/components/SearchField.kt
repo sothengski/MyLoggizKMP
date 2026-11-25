@@ -35,6 +35,7 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
 import com.sothengski.myloggiz.core.designsystem.generated.resources.clear_search
 import com.sothengski.myloggiz.core.designsystem.generated.resources.search_notes
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
@@ -138,3 +139,7 @@ private fun SearchFieldPreview() = PocketPreview { SearchFieldStates() }
 @Preview(name = "Dark", widthDp = 360)
 @Composable
 private fun SearchFieldDarkPreview() = PocketPreview(darkTheme = true) { SearchFieldStates() }
+
+@Preview(name = "Font scale 2x", widthDp = 360)
+@Composable
+private fun SearchFieldLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { SearchFieldStates() }

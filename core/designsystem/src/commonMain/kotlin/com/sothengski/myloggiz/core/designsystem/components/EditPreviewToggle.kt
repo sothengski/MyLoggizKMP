@@ -24,6 +24,7 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.mode_edit
 import com.sothengski.myloggiz.core.designsystem.generated.resources.mode_preview
 import com.sothengski.myloggiz.core.designsystem.generated.resources.toggle_edit_or_preview
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
@@ -121,4 +122,10 @@ private fun EditPreviewToggleDarkPreview() = PocketPreview(darkTheme = true) {
         EditPreviewToggle(mode = NoteMode.Edit, onModeChange = {})
         EditPreviewToggle(mode = NoteMode.Preview, onModeChange = {})
     }
+}
+
+@Preview(name = "Font scale 2x")
+@Composable
+private fun EditPreviewToggleLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) {
+    EditPreviewToggle(mode = NoteMode.Preview, onModeChange = {})
 }

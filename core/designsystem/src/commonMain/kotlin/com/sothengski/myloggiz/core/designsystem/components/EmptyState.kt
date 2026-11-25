@@ -28,6 +28,7 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.empty_notes
 import com.sothengski.myloggiz.core.designsystem.generated.resources.empty_search_text
 import com.sothengski.myloggiz.core.designsystem.generated.resources.empty_search_title
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
@@ -149,3 +150,7 @@ private fun EmptyNoNotesDarkPreview() = PocketPreview(darkTheme = true) { EmptyS
 @Preview(name = "No results, dark", widthDp = 393)
 @Composable
 private fun EmptyNoResultsDarkPreview() = PocketPreview(darkTheme = true) { EmptyState(EmptyStateKind.NoResults("sourdouhg")) }
+
+@Preview(name = "Font scale 2x", widthDp = 393)
+@Composable
+private fun EmptyStateLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { EmptyState(EmptyStateKind.NoNotes) }

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
 import com.sothengski.myloggiz.core.designsystem.generated.resources.no_text_yet
 import com.sothengski.myloggiz.core.designsystem.generated.resources.untitled
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSpacing
@@ -122,3 +123,7 @@ private fun NoteCardPreview() = PocketPreview { NoteCardStates() }
 @Preview(name = "Dark", widthDp = 360)
 @Composable
 private fun NoteCardDarkPreview() = PocketPreview(darkTheme = true) { NoteCardStates() }
+
+@Preview(name = "Font scale 2x", widthDp = 360)
+@Composable
+private fun NoteCardLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { NoteCardStates() }

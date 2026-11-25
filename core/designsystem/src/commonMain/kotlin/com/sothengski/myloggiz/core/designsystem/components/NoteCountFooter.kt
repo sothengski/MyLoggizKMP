@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
 import com.sothengski.myloggiz.core.designsystem.generated.resources.note_count
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSpacing
 import org.jetbrains.compose.resources.pluralStringResource
@@ -65,3 +66,7 @@ private fun NoteCountFooterPreview() = PocketPreview { NoteCountStates() }
 @Preview(name = "Dark", widthDp = 360)
 @Composable
 private fun NoteCountFooterDarkPreview() = PocketPreview(darkTheme = true) { NoteCountStates() }
+
+@Preview(name = "Font scale 2x", widthDp = 360)
+@Composable
+private fun NoteCountFooterLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { NoteCountStates() }

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
@@ -156,3 +157,7 @@ private fun ChecklistItemPreview() = PocketPreview { ChecklistStates() }
 @Preview(name = "Dark", widthDp = 360)
 @Composable
 private fun ChecklistItemDarkPreview() = PocketPreview(darkTheme = true) { ChecklistStates() }
+
+@Preview(name = "Font scale 2x", widthDp = 360)
+@Composable
+private fun ChecklistItemLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { ChecklistStates() }

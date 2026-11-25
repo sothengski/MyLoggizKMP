@@ -19,6 +19,7 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
 import com.sothengski.myloggiz.core.designsystem.generated.resources.pinned
 import com.sothengski.myloggiz.core.designsystem.generated.resources.saved
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
@@ -120,3 +121,7 @@ private fun NoteMetaPreview() = PocketPreview { NoteMetaStates() }
 @Preview(name = "Dark")
 @Composable
 private fun NoteMetaDarkPreview() = PocketPreview(darkTheme = true) { NoteMetaStates() }
+
+@Preview(name = "Font scale 2x", widthDp = 360)
+@Composable
+private fun NoteMetaLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { NoteMetaStates() }

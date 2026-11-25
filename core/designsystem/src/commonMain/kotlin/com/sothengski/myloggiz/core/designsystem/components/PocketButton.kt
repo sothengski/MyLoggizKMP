@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
 import com.sothengski.myloggiz.core.designsystem.theme.MyLoggizTheme
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
@@ -124,3 +125,7 @@ private fun PocketButtonDarkPreview() = PocketPreview(darkTheme = true) { Button
 @Preview(name = "Disabled, dark")
 @Composable
 private fun PocketButtonDisabledDarkPreview() = PocketPreview(darkTheme = true) { ButtonKindsSample(enabled = false) }
+
+@Preview(name = "Font scale 2x", widthDp = 393)
+@Composable
+private fun PocketButtonLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { ButtonKindsSample(enabled = true) }

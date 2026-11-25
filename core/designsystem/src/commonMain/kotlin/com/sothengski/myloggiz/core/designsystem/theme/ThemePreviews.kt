@@ -11,8 +11,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -20,18 +23,25 @@ import androidx.compose.ui.tooling.preview.Preview
 @Composable
 internal fun PocketPreview(
     darkTheme: Boolean = false,
+    fontScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
-    MyLoggizTheme(darkTheme = darkTheme) {
-        Box(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .padding(PocketSpacing.s4),
-        ) {
-            content()
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+        MyLoggizTheme(darkTheme = darkTheme) {
+            Box(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(PocketSpacing.s4),
+            ) {
+                content()
+            }
         }
     }
 }
+
+/** The skills' large-font check: text at twice the default size. */
+internal const val LargeFontScale = 2f
 
 @Composable
 private fun ThemeSwatches() {

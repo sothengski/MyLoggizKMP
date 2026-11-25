@@ -25,6 +25,7 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.delete_dial
 import com.sothengski.myloggiz.core.designsystem.generated.resources.delete_dialog_title
 import com.sothengski.myloggiz.core.designsystem.generated.resources.menu_delete
 import com.sothengski.myloggiz.core.designsystem.generated.resources.untitled
+import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSpacing
@@ -137,5 +138,11 @@ private fun DeleteNoteDialogLongTitlePreview() = PocketPreview {
 @Preview(name = "Dark")
 @Composable
 private fun DeleteNoteDialogDarkPreview() = PocketPreview(darkTheme = true) {
+    DeleteNoteDialogContent(noteTitle = "Weekend checklist", onConfirm = {}, onCancel = {})
+}
+
+@Preview(name = "Font scale 2x")
+@Composable
+private fun DeleteNoteDialogLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) {
     DeleteNoteDialogContent(noteTitle = "Weekend checklist", onConfirm = {}, onCancel = {})
 }
