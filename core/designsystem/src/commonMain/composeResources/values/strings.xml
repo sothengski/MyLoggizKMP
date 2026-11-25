@@ -18,4 +18,20 @@
     <string name="mode_edit">Edit</string>
     <string name="mode_preview">Preview</string>
     <string name="toggle_edit_or_preview">Edit or preview</string>
+
+    <!-- SearchField -->
+    <string name="search_notes">Search notes</string>
+    <string name="clear_search">Clear search</string>
+
+    <!-- NoteCard, PinnedTile, SearchResult -->
+    <string name="untitled">Untitled</string>
+    <string name="no_text_yet">No text yet</string>
+    <plurals name="note_count">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+
+    <!-- NoteMeta, PinnedTile -->
+    <string name="pinned">Pinned</string>
+    <string name="saved">Saved</string>
 </resources>
