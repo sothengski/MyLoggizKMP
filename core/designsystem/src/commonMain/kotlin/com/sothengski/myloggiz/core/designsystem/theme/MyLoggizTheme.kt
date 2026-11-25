@@ -26,16 +26,16 @@ fun MyLoggizTheme(
         handleColor = colorScheme.primary,
         backgroundColor = extraColors.selection,
     )
-    CompositionLocalProvider(
-        LocalMyLoggizColors provides extraColors,
-        LocalTextSelectionColors provides selectionColors,
-    ) {
+    CompositionLocalProvider(LocalMyLoggizColors provides extraColors) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = pocketTypography(),
             shapes = PocketMaterialShapes,
-            content = content,
-        )
+        ) {
+            // Inside MaterialTheme: it provides its own selection colours (primary 40 %),
+            // which would otherwise replace Pocket's c-selection.
+            CompositionLocalProvider(LocalTextSelectionColors provides selectionColors, content = content)
+        }
     }
 }
 
