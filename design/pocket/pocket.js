@@ -581,3 +581,13 @@ function setPlatform(p) { env.platform = p; registry.forEach(ph => { if (ph.host
 
 global.Pocket = { FAMILIES, COLORS, TYPE, SPACE, RADIUS, ELEVATION, ICONS, ICON_NAMES, TOOLS, hexA, colorCss, shadowCss, contrast, tokenHex, ic, ui, md, hl, esc, BASE, mk, DATASETS, Phone, env, setPlatform, registry };
 })(window);
+
+/* Documentation helpers used by the design-system previews (not part of the app) */
+(function (P) {
+  const STATES = [['Enabled', {}], ['Hovered', { state: 'is-hovered' }], ['Pressed', { state: 'is-pressed' }], ['Focused', { state: 'is-focused' }], ['Disabled', { disabled: true }]];
+  const cell = (label, html, cls = '') => `<figure class="pkd-cell ${cls}"><div class="pkd-stage">${html}</div><figcaption>${label}</figcaption></figure>`;
+  const row = (title, cells, cls = '') => `<section class="pkd-row">${title ? `<h4>${title}</h4>` : ''}<div class="pkd-cells ${cls}">${cells.map(c => cell(c[0], c[1], c[2])).join('')}</div></section>`;
+  const states = (make, only) => (only ? STATES.filter(s => only.includes(s[0])) : STATES).map(([l, o]) => [l, make(o)]);
+  const mount = (rows, id = 'root') => { const el = document.getElementById(id); el.classList.add('pk', 'pkd'); el.innerHTML = rows.join(''); };
+  P.doc = { STATES, cell, row, states, mount };
+})(window.Pocket);

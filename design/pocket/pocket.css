@@ -266,3 +266,15 @@ html[data-theme="dark"] .pk-sys .file .doc{background:#2C2C2E;border-color:#3A3A
 .pk-phone.android .pk-sys .sheet{border-radius:28px 28px 0 0;background:#F3EDF7}
 html[data-theme="dark"] .pk-phone.android .pk-sys .sheet{background:#2B2930}
 .pk-phone.android .pk-sys .hd button{color:#6750A4}
+
+/* ==========================================================================
+   Documentation helpers (previews only, not part of the app)
+   ========================================================================== */
+.pkd{padding:16px;display:flex;flex-direction:column;gap:20px;background:var(--c-background);color:var(--c-onSurface)}
+.pkd-row h4{margin:0 0 10px;font:var(--t-labelMedium);letter-spacing:var(--ls-labelMedium);color:var(--c-onSurfaceVariant)}
+.pkd-cells{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-end}
+.pkd-cells.top{align-items:flex-start}
+.pkd-cell{margin:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+.pkd-cell.w{width:340px;max-width:100%}
+.pkd-cell.w > .pkd-stage{width:100%}
+.pkd-cell figcaption{font:var(--t-labelSmall);letter-spacing:var(--ls-labelSmall);color:var(--c-onSurfaceVariant)}

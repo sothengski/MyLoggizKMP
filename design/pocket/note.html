@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note · MyLoggiz Pocket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&family=Roboto:wght@500&display=swap">
+<link rel="stylesheet" href="pocket.css">
+<link rel="stylesheet" href="site.css">
+<link rel="icon" href="../brand/myloggiz-icon-512.png">
+<script src="site.js"></script>
+</head>
+<body>
+<div class="st-shell">
+  <nav class="st-side" id="side" aria-label="On this page"></nav>
+  <main class="st-main"><div class="in" id="main"></div></main>
+</div>
+<script src="pocket.js"></script>
+<script>
+const P = window.Pocket;
+const blankPlus = () => P.DATASETS.withBlank();
+Site.screenPage({
+  page: 'note',
+  title: 'Note',
+  intro: 'Where people read and write. Notes open in Preview (read mode): formatted Markdown with tickable checklists and links that open in the browser. Edit (write mode) shows the raw Markdown.',
+  spec: ['Title, editable in place', 'Preview: formatted text, tickable checklists', 'Edit: raw Markdown with the formatting toolbar', 'Switch between Edit and Preview', 'Pin or unpin, export as .md, delete with confirmation'],
+  live: { notes: 'inuse', screen: 'note', noteId: 'weekend' },
+  groups: [
+    { id: 'read-mode', h: 'Read mode', p: 'Preview: the formatted note.', v: [
+      ['Checklist', 'Tap a row to tick it; the Markdown changes too.', { screen: 'note', noteId: 'weekend' }],
+      ['Code, quotes, lists', 'Fenced code with a language label, quote panel, ordered list.', { screen: 'note', noteId: 'snippets' }],
+      ['Headings and links', 'A pinned note shows the Pinned chip.', { screen: 'note', noteId: 'welcome' }],
+      ['Empty note', 'Points to Edit to start writing.', { notes: blankPlus, screen: 'note', noteId: 'blank' }],
+    ]},
+    { id: 'note-actions', h: 'Note actions', p: 'The More menu, its confirmation and the messages that follow.', v: [
+      ['Menu, pinned note', 'Unpin, Export, Delete.', { screen: 'note', noteId: 'weekend', menu: true }],
+      ['Menu, unpinned note', 'Pin to top, Export, Delete.', { screen: 'note', noteId: 'q4', menu: true }],
+      ['Delete confirmation', 'Names the note being deleted.', { screen: 'note', noteId: 'q4', dialog: true }],
+      ['Exported', 'Saved as a .md file named after the title.', { screen: 'note', noteId: 'weekend', snack: { text: 'Exported “Weekend checklist.md”' } }],
+      ['Pinned', 'Confirmation after Pin to top.', { notes: () => P.DATASETS.inuse().map(n => n.id === 'q4' ? { ...n, pinned: true } : n), screen: 'note', noteId: 'q4', snack: { text: 'Pinned to the top of your notes' } }],
+      ['Link tapped', 'Links leave the app for the browser.', { screen: 'note', noteId: 'welcome', snack: { text: 'Opening commonmark.org in your browser' } }],
+    ]},
+    { id: 'write-mode', h: 'Write mode', p: 'Edit: raw Markdown with tinted symbols, the toolbar above the keyboard, and autosave.', v: [
+      ['Editing', 'Toolbar inserts the same Markdown you could type.', { screen: 'note', noteId: 'weekend', mode: 'edit' }],
+      ['New note', 'Opens empty, in Edit, ready to type.', { notes: blankPlus, screen: 'note', noteId: 'blank', mode: 'edit', focus: 'body' }],
+      ['Editing the title', 'The toolbar hides while the title has focus.', { screen: 'note', noteId: 'q4', focus: 'title' }],
+    ]},
+  ],
+  foot: 'Sample notes are examples, not real data.',
+});
+</script>
+</body>
+</html>

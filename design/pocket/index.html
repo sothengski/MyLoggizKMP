@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyLoggiz Pocket · Design system</title>
+<!-- Design system page. Text comes from README.md and components/<Name>/ (embedded in ds-data.js so the page
+     also works from file://); token visuals come from the pocket.js tables; previews run pocket.css + pocket.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&family=Roboto:wght@500&display=swap">
+<link rel="stylesheet" href="pocket.css">
+<link rel="stylesheet" href="site.css">
+<link rel="icon" href="../brand/myloggiz-icon-512.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="site.js"></script>
+</head>
+<body>
+<div class="st-shell">
+  <nav class="st-side" id="side" aria-label="On this page"></nav>
+  <main class="st-main"><div class="in" id="main"></div></main>
+</div>
+<script src="pocket.js"></script>
+<script src="ds-data.js"></script>
+<script>
+(() => {
+const D = window.POCKET_DS, P = window.Pocket, { esc, slug } = Site;
+const md = s => window.marked ? window.marked.parse(s || '') : `<pre>${esc(s)}</pre>`;
+Site.topBar('design-system', false);
+
+/* ---------- README → intro + one section per "## " heading ---------- */
+const text = D.readme.replace(/^\s+/, '');
+const parts = text.split(/^## /m);
+const intro = parts.shift().replace(/^#\s+[^\n]*\n/, '').trim();
+const title = (/^#\s+(.+)$/m.exec(text) || [, 'MyLoggiz Pocket'])[1];
+const sections = parts.map(p => { const nl = p.indexOf('\n'); return { title: p.slice(0, nl).trim(), body: p.slice(nl + 1).trim() }; });
+/* Sidebar labels the user asked for; README headings stay the source text */
+const OVERRIDE = {
+  'Type scale': { id: 'typography', label: 'Typography', heading: 'Typography', extra: () => typeSpecimens() },
+  'Spacing, radius, elevation, sizes': { id: 'spacing', label: 'Spacing', extra: () => spaceVisuals() },
+};
+sections.forEach(s => { const o = OVERRIDE[s.title] || {}; s.id = o.id || slug(s.title); s.label = o.label || s.title; s.heading = o.heading || s.title; s.extra = o.extra; });
+const compIdx = sections.findIndex(s => s.title === 'Components');
+const before = compIdx < 0 ? sections : sections.slice(0, compIdx);
+const compSec = compIdx < 0 ? null : sections[compIdx];
+const after = compIdx < 0 ? [] : sections.slice(compIdx + 1);
+
+/* ---------- Token visuals from the pocket.js tables (the source of truth) ---------- */
+function typeSpecimens() {
+  return `<h3 class="tk-h">Specimens</h3><div class="tk">${P.TYPE.map(t => `<div class="r">
+    <div class="n">${esc(t.token)}<small>${t.w} · ${t.size} / ${t.line} · ${esc(P.FAMILIES[t.fam].name)}</small></div>
+    <div class="smp" style="font:var(--t-${t.token});letter-spacing:var(--ls-${t.token})">${esc(t.sample)}</div></div>`).join('')}</div>`;
+}
+function spaceVisuals() {
+  const space = P.SPACE.map(([k, v]) => `<div class="r"><div class="n">${k}<small>${v}dp</small></div><div><div class="bar" style="width:${v * 4}px"></div></div></div>`).join('');
+  const radius = P.RADIUS.map(([k, v, use]) => `<div class="r"><div class="n">${k}<small>${v === 999 ? 'Full (pill)' : v + 'dp'}</small></div><div style="display:flex;align-items:center;gap:16px"><div class="rad" style="border-radius:${v}px"></div><span style="font-size:14px;color:var(--muted)">${esc(use)}</span></div></div>`).join('');
+  const elev = P.ELEVATION.map(([k, , , use]) => `<div class="r"><div class="n">${k}</div><div class="shw"><div class="well" style="background:var(--c-background)"><div class="box" style="background:var(--c-surface);box-shadow:var(--${k})"></div></div><span style="font-size:14px;color:var(--muted);align-self:center">${esc(use)}</span></div></div>`).join('');
+  return `<h3 class="tk-h">Spacing</h3><div class="tk">${space}</div><h3 class="tk-h">Radius</h3><div class="tk">${radius}</div><h3 class="tk-h">Elevation</h3><div class="tk">${elev}</div>`;
+}
+/* Colour tables: put a swatch next to every hex value */
+function swatches(el) {
+  el.querySelectorAll('td code').forEach(c => {
+    const v = c.textContent.trim();
+    if (!/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)) return;
+    const w = document.createElement('span'); w.className = 'swc';
+    w.innerHTML = `<i><b style="background:${v}"></b></i>`;
+    c.replaceWith(w); w.appendChild(c);
+  });
+}
+
+/* ---------- Component previews: preview.html inside a themed frame ---------- */
+const frames = new Set();
+const base = location.href.split('#')[0];
+function srcdoc(html) {
+  const head = `<base href="${esc(base)}"><meta charset="utf-8"><script>document.documentElement.setAttribute('data-theme',${JSON.stringify(Site.theme())})<\/script>`
+    + `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&display=swap">`
+    + `<link rel="stylesheet" href="pocket.css"><script src="pocket.js"><\/script>`
+    + `<style>html,body{margin:0;background:var(--c-background)}</style>`;
+  const body = html.replace(/^\s*<!--\s*@dsCard[^>]*-->\s*/, '');
+  return `<!doctype html><html data-theme="${esc(Site.theme())}"><head>${head}</head><body>${body}</body></html>`;
+}
+function frame(c, fixed) {
+  const f = document.createElement('iframe');
+  f.title = `${c.name} preview`; f.loading = 'lazy';
+  f.style.height = c.height + 'px';
+  f.srcdoc = srcdoc(c.preview);
+  f.addEventListener('load', () => {
+    if (fixed) return;
+    try {
+      const d = f.contentDocument, fit = () => { f.style.height = Math.max(c.height, d.documentElement.scrollHeight) + 'px'; };
+      fit(); new ResizeObserver(fit).observe(d.body); setTimeout(fit, 600); setTimeout(fit, 1600);
+    } catch (e) { /* cross-origin on some file:// setups: keep the declared height */ }
+  });
+  frames.add(f);
+  return f;
+}
+Site.onTheme(t => frames.forEach(f => {
+  try { f.contentDocument.documentElement.setAttribute('data-theme', t); }
+  catch (e) { f.srcdoc = srcdoc(f._c.preview); }
+}));
+
+/* ---------- Render ---------- */
+const sec = s => `<section class="ds-sec" id="${s.id}"><h2>${esc(s.heading)}</h2><div class="md" data-sec="${s.id}">${md(s.body)}</div>${s.extra ? s.extra() : ''}</section>`;
+const compId = c => slug(c.name);
+const grpId = g => 'components-' + slug(g);
+const main = document.getElementById('main');
+main.innerHTML = `<header id="overview">
+    ${D.cover ? '<div class="ds-cover" id="cover"></div>' : ''}
+    <h1 class="st-h1">${esc(title)}</h1>
+    <div class="md st-lede" style="color:var(--ink)">${md(intro)}</div>
+  </header>
+  ${before.map(sec).join('')}
+  ${compSec ? `<section class="ds-comps" id="components"><h2>Components</h2><div class="md">${md(compSec.body)}</div>
+    ${D.groups.map(g => `<h3 class="ds-grp" id="${grpId(g)}">${esc(g)}</h3>${D.comps.filter(c => c.group === g).map(c => {
+      const [first, ...rest] = c.readme.replace(/^\s*#\s+[^\n]*\n/, '').trim().split(/\n\s*\n/);
+      return `<section class="ds-comp" id="${compId(c)}"><div class="about"><h3>${esc(c.name)}</h3>${c.subtitle ? `<div class="sub">${esc(c.subtitle)}</div>` : ''}<div class="md">${md(first || '')}</div>${rest.length ? `<details><summary>Guidelines</summary><div class="md">${md(rest.join('\n\n'))}</div></details>` : ''}</div>${c.preview ? `<div class="pv"><div class="box" data-comp="${esc(c.name)}"></div></div>` : ''}</section>`;
+    }).join('')}`).join('')}</section>` : ''}
+  ${after.map(sec).join('')}`;
+
+main.querySelectorAll('[data-sec="colour"]').forEach(swatches);
+D.comps.forEach(c => { const box = main.querySelector(`[data-comp="${c.name}"]`); if (box) { const f = frame(c); f._c = c; box.appendChild(f); } });
+if (D.cover) {
+  const box = document.getElementById('cover'), f = frame(D.cover, true); f._c = D.cover;
+  f.loading = 'eager';
+  box.appendChild(f);
+  const fit = () => { const k = box.clientWidth / 960; f.style.transform = `scale(${k})`; f.style.height = D.cover.height + 'px'; box.style.height = D.cover.height * k + 'px'; };
+  new ResizeObserver(fit).observe(box); fit();
+}
+
+Site.sidebar([
+  { id: 'overview', label: 'Overview' },
+  { hd: 'Foundations' },
+  ...before.map(s => ({ id: s.id, label: s.label })),
+  ...(compSec ? [{ hd: 'Components' }, { id: 'components', label: 'All components' },
+    ...D.groups.flatMap(g => [{ gh: g }, ...D.comps.filter(c => c.group === g).map(c => ({ id: compId(c), label: c.name, sub: true }))])] : []),
+  ...(after.length ? [{ hd: 'Reference' }, ...after.map(s => ({ id: s.id, label: s.label }))] : []),
+]);
+Site.goToHash();
+})();
+</script>
+</body>
+</html>

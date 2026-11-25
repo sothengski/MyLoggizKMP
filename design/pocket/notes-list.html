@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes list · MyLoggiz Pocket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&family=Roboto:wght@500&display=swap">
+<link rel="stylesheet" href="pocket.css">
+<link rel="stylesheet" href="site.css">
+<link rel="icon" href="../brand/myloggiz-icon-512.png">
+<script src="site.js"></script>
+</head>
+<body>
+<div class="st-shell">
+  <nav class="st-side" id="side" aria-label="On this page"></nav>
+  <main class="st-main"><div class="in" id="main"></div></main>
+</div>
+<script src="pocket.js"></script>
+<script>
+Site.screenPage({
+  page: 'notes-list',
+  title: 'Notes list',
+  intro: 'The home screen. Pinned notes sit on top as coloured tiles, then every other note by last edited.',
+  spec: ['Pinned notes first, then the rest by last edited', 'Each entry: title, preview, time since edit, pin', 'New note button and an icon-only import button', 'Entry to search; snackbar for import results', 'Empty state for a user with no notes'],
+  live: { notes: 'inuse' },
+  groups: [
+    { h: 'Content', p: 'How the list looks as people use the app.', v: [
+      ['In use', 'Two pinned tiles, then recent cards.', { notes: 'inuse' }],
+      ['First launch', 'The sample notes that show what Markdown can do.', { notes: 'first' }],
+      ['No pinned notes', 'Only the Recent section is shown.', { notes: 'unpinned' }],
+      ['Untitled, empty note', 'A note left blank shows “Untitled” and “No text yet”.', { notes: 'withBlank' }],
+    ]},
+    { h: 'Empty state', p: 'A new user who deleted every sample note.', v: [
+      ['No notes', 'Explains both ways to add a note.', { notes: 'none' }],
+    ]},
+    { h: 'Import', p: 'Import a single .md file; the user stays on the list.', v: [
+      ['Choosing a file', 'System file picker (stand-in).', { notes: 'inuse', sheet: true }],
+      ['Imported', 'The new note tops the unpinned notes. A second “Ideas” is allowed.', { notes: 'imported', snack: { text: 'Imported “Ideas”' } }],
+      ['Import failed', 'Error snackbar; nothing else changes.', { notes: 'inuse', snack: { text: 'Couldn’t import “Recipes.md”. The file isn’t readable text.', error: true } }],
+    ]},
+    { h: 'After deleting', p: 'Back on the list after confirming a delete.', v: [
+      ['Note deleted', '“Snippets & quotes” is gone from Recent.', { notes: 'deleted', snack: { text: 'Note deleted' } }],
+    ]},
+  ],
+  foot: 'Sample notes are examples, not real data. The file picker drawn on the import screens stands in for the system picker, which the app doesn’t design.',
+});
+</script>
+</body>
+</html>

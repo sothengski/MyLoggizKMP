@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search · MyLoggiz Pocket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&family=Roboto:wght@500&display=swap">
+<link rel="stylesheet" href="pocket.css">
+<link rel="stylesheet" href="site.css">
+<link rel="icon" href="../brand/myloggiz-icon-512.png">
+<script src="site.js"></script>
+</head>
+<body>
+<div class="st-shell">
+  <nav class="st-side" id="side" aria-label="On this page"></nav>
+  <main class="st-main"><div class="in" id="main"></div></main>
+</div>
+<script src="pocket.js"></script>
+<script>
+Site.screenPage({
+  page: 'search',
+  title: 'Search',
+  intro: 'Full-text search over every title and note. Title matches rank above text matches, and every match is highlighted.',
+  spec: ['Search field, focused when the screen opens', 'Results with title and a highlighted snippet', '“In titles” above “In note text”', 'Empty states for “start typing” and “no results”'],
+  live: { notes: 'inuse', screen: 'search' },
+  groups: [
+    { h: 'Before typing', p: 'The field has focus and the keyboard is up.', v: [
+      ['Start typing', 'Explains what search looks through.', { screen: 'search', kb: true, focus: 'search' }],
+    ]},
+    { h: 'Results', p: 'Matches update on every keystroke.', v: [
+      ['Title and text matches', '“plan” finds a title and a line in a checklist.', { screen: 'search', query: 'plan' }],
+      ['Text matches only', 'Snippets start just before the match.', { screen: 'search', query: 'book' }],
+      ['Title matches only', 'Two notes can share a word in their titles.', { screen: 'search', query: 'ideas', kb: true }],
+    ]},
+    { h: 'No results', p: 'Suggests what to try next.', v: [
+      ['No matches', 'A misspelled word.', { screen: 'search', query: 'sourdouhg' }],
+    ]},
+  ],
+  foot: 'Sample notes are examples, not real data.',
+});
+</script>
+</body>
+</html>

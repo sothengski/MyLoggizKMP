@@ -33,13 +33,13 @@ All UI comes from the local design files in [`design/`](design/). **Never make u
 
 | Where | What it is |
 | --- | --- |
-| [`design/pocket/pocket.js`](design/pocket/pocket.js) | **Token tables** (colour, type, spacing, radius, elevation). These win over everything else if values differ. |
-| [`design/design-systems/myloggiz-pocket/README.md`](design/design-systems/myloggiz-pocket/README.md) | The **MyLoggiz Pocket** design system: principles, content and voice, fonts, type scale, colours (light and dark), spacing, states, iconography, and how to map it to Compose. |
-| [`design/design-systems/myloggiz-pocket/tokens.json`](design/design-systems/myloggiz-pocket/tokens.json) / [`tokens.css`](design/design-systems/myloggiz-pocket/tokens.css) | Machine-readable tokens. |
-| `design/design-systems/myloggiz-pocket/components/<Name>/README.md` + `preview.html` | One folder per component (anatomy, every state, rules, the Compose base to use). Components: Button, ChecklistItem, Dialog, EditPreviewToggle, EmptyState, Fab, FormattingToolbar, Icon, IconButton, MarkdownEditor, MarkdownPreview, Menu, NoteCard, NoteMeta, PinnedTile, SearchField, SearchResult, SectionLabel, Snackbar, TopBars. (`Cover` has a preview but no README.) |
-| [`design/pocket/screens.html`](design/pocket/screens.html) | Clickable prototypes of every screen and state. Open in a browser. |
+| [`design/pocket/pocket.js`](design/pocket/pocket.js) | **Token tables** (colour, type, spacing, radius, elevation). These win over everything else if values differ. Also builds `window.Pocket`: the HTML component builders and the clickable phone prototype, styled by [`pocket.css`](design/pocket/pocket.css). |
+| [`design/pocket/README.md`](design/pocket/README.md) | The **MyLoggiz Pocket** design system: principles, content and voice, fonts, type scale, colours (light and dark), spacing, states, iconography, and how to map it to Compose. |
+| [`design/pocket/tokens.json`](design/pocket/tokens.json) / [`tokens.css`](design/pocket/tokens.css) | Machine-readable tokens. |
+| `design/pocket/components/<Name>/README.md` + `preview.html` | One folder per component (anatomy, every state, rules, the Compose base to use). Components: Button, ChecklistItem, Dialog, EditPreviewToggle, EmptyState, Fab, FormattingToolbar, Icon, IconButton, MarkdownEditor, MarkdownPreview, Menu, NoteCard, NoteMeta, PinnedTile, SearchField, SearchResult, SectionLabel, Snackbar, TopBars. (`Cover` has a preview but no README.) |
+| [`design/pocket/index.html`](design/pocket/index.html) | The browsable design docs. Top bar: **Design system** (`index.html`: README sections, token visuals, every component with a live preview), **Notes list** (`notes-list.html`), **Note** (`note.html`) and **Search** (`search.html`): clickable prototypes of every screen and state. Each page has a sidebar of `#` anchors (e.g. `index.html#typography`, `index.html#note-card`, `note.html#write-mode`). Open in a browser. `ds-data.js` is a snapshot of the README and component files for `file://` viewing; the source files win. `site.css` / `site.js` are page chrome only. |
 | [`design/brand/`](design/brand/) | Logo and app icon. |
-| [`design/variants.html`](design/variants.html) | **Rejected** design directions (Margin, Highlighter) plus Pocket. Only **Pocket** is canonical. Never take anything from Margin or Highlighter. |
+| [`design/directions.html`](design/directions.html) | **Rejected** design directions (Margin, Highlighter) plus Pocket. Only **Pocket** is canonical. Never take anything from Margin or Highlighter. |
 
 Rules:
 - **Material 3 is the implementation base, the design is the look.** Per `kmp-compose-components`, design-system composables wrap the M3 component named in the design's component README (e.g. Fab → `ExtendedFloatingActionButton`). Colours, shapes, type, spacing, states and copy come from the Pocket design, never from M3 defaults.
