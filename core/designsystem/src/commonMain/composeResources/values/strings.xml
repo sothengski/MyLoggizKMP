@@ -22,6 +22,7 @@
     <!-- MarkdownEditor, MarkdownPreview -->
     <string name="editor_placeholder">Start writing. Markdown works here.</string>
     <string name="editor_label">Note text</string>
+    <string name="preview_empty_note">This note is empty. Switch to Edit to start writing.</string>
 
     <!-- SearchField -->
     <string name="search_notes">Search notes</string>

@@ -4,9 +4,7 @@ import org.intellij.markdown.IElementType
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
-import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
-import org.intellij.markdown.parser.MarkdownParser
 
 /** How the editor tints a stretch of raw Markdown (MarkdownEditor README). */
 internal enum class SyntaxKind {
@@ -19,8 +17,6 @@ internal enum class SyntaxKind {
 
 /** [start] inclusive, [end] exclusive, as for `AnnotatedString.addStyle`. */
 internal data class SyntaxRange(val start: Int, val end: Int, val kind: SyntaxKind)
-
-private val syntaxParser = MarkdownParser(GFMFlavourDescriptor())
 
 private val HeadingTypes: Set<IElementType> = setOf(
     MarkdownElementTypes.ATX_1, MarkdownElementTypes.ATX_2, MarkdownElementTypes.ATX_3,
@@ -91,7 +87,7 @@ internal fun markdownSyntaxRanges(text: String): List<SyntaxRange> {
         node.children.forEach(::visit)
     }
 
-    visit(syntaxParser.buildMarkdownTreeFromString(text))
+    visit(gfmParser().parse(text))
     return muted + markers
 }
 
