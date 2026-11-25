@@ -1,0 +1,124 @@
+package com.sothengski.myloggiz.core.designsystem.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
+import com.sothengski.myloggiz.core.designsystem.generated.resources.mode_edit
+import com.sothengski.myloggiz.core.designsystem.generated.resources.mode_preview
+import com.sothengski.myloggiz.core.designsystem.generated.resources.toggle_edit_or_preview
+import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
+import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
+import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
+import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
+import com.sothengski.myloggiz.core.designsystem.theme.PocketSpacing
+import com.sothengski.myloggiz.core.designsystem.theme.pocketFocusRing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+/** The two note modes. Notes open in [Preview]; New note opens in [Edit]. */
+enum class NoteMode {
+    /** Raw Markdown editing. */
+    Edit,
+
+    /** The formatted note. */
+    Preview,
+}
+
+/**
+ * Two-segment Edit / Preview switch in the note bar: `c-surface` pill track
+ * with a 4dp inset, 40dp segments with a 20dp icon and a `labelLarge` label.
+ * The selected segment uses `c-primaryContainer`. There is no disabled state.
+ */
+@Composable
+fun EditPreviewToggle(
+    mode: NoteMode,
+    onModeChange: (NoteMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val groupLabel = stringResource(Res.string.toggle_edit_or_preview)
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier.semantics { contentDescription = groupLabel },
+        shape = PocketShapes.full,
+        color = scheme.surfaceContainerLowest,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+    ) {
+        SingleChoiceSegmentedButtonRow(
+            modifier = Modifier.padding(ToggleInset),
+            space = SegmentGap,
+        ) {
+            NoteMode.entries.forEach { segment ->
+                SegmentedButton(
+                    selected = segment == mode,
+                    onClick = { onModeChange(segment) },
+                    shape = PocketShapes.full,
+                    modifier = Modifier.pocketFocusRing(PocketShapes.full, scheme.primary),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = scheme.primaryContainer,
+                        activeContentColor = scheme.onPrimaryContainer,
+                        activeBorderColor = Color.Transparent,
+                        inactiveContainerColor = Color.Transparent,
+                        inactiveContentColor = scheme.onSurfaceVariant,
+                        inactiveBorderColor = Color.Transparent,
+                    ),
+                    border = BorderStroke(width = 1.dp, color = Color.Transparent),
+                    contentPadding = PaddingValues(start = 12.dp, end = 14.dp),
+                    icon = {
+                        PocketIcon(segment.icon, contentDescription = null, size = PocketSizes.iconControl)
+                    },
+                    label = { Text(stringResource(segment.label)) },
+                )
+            }
+        }
+    }
+}
+
+private val ToggleInset = 4.dp
+private val SegmentGap = 2.dp
+
+private val NoteMode.icon: ImageVector
+    get() = when (this) {
+        NoteMode.Edit -> PocketIcons.Pencil
+        NoteMode.Preview -> PocketIcons.Eye
+    }
+
+private val NoteMode.label: StringResource
+    get() = when (this) {
+        NoteMode.Edit -> Res.string.mode_edit
+        NoteMode.Preview -> Res.string.mode_preview
+    }
+
+@Preview(name = "Edit selected")
+@Composable
+private fun EditSelectedPreview() = PocketPreview { EditPreviewToggle(mode = NoteMode.Edit, onModeChange = {}) }
+
+@Preview(name = "Preview selected")
+@Composable
+private fun PreviewSelectedPreview() = PocketPreview { EditPreviewToggle(mode = NoteMode.Preview, onModeChange = {}) }
+
+@Preview(name = "Dark, both modes")
+@Composable
+private fun EditPreviewToggleDarkPreview() = PocketPreview(darkTheme = true) {
+    Column(verticalArrangement = Arrangement.spacedBy(PocketSpacing.s2)) {
+        EditPreviewToggle(mode = NoteMode.Edit, onModeChange = {})
+        EditPreviewToggle(mode = NoteMode.Preview, onModeChange = {})
+    }
+}

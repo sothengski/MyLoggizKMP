@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fab -->
+    <string name="new_note">New note</string>
+
+    <!-- FormattingToolbar -->
+    <string name="toolbar_formatting">Formatting</string>
+    <string name="tool_heading">Heading</string>
+    <string name="tool_bold">Bold</string>
+    <string name="tool_italic">Italic</string>
+    <string name="tool_bulleted_list">Bulleted list</string>
+    <string name="tool_checklist">Checklist</string>
+    <string name="tool_quote">Quote</string>
+    <string name="tool_code_block">Code block</string>
+    <string name="tool_link">Link</string>
+
+    <!-- EditPreviewToggle -->
+    <string name="mode_edit">Edit</string>
+    <string name="mode_preview">Preview</string>
+    <string name="toggle_edit_or_preview">Edit or preview</string>
+</resources>
