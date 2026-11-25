@@ -21,6 +21,7 @@ jetbrains-lifecycle = "2.11.0-beta01"
 jetbrains-navigation = "2.9.2"
 jetbrains-savedstate = "1.4.0"
 koin = "4.2.2"
+markdown = "0.7.18"
 kotlinx-serialization = "1.13.0"
 material3 = "1.11.0-alpha07"
 turbine = "1.2.1"
@@ -57,6 +58,9 @@ koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+
+# Markdown
+jetbrains-markdown = { module = "org.jetbrains:markdown", version.ref = "markdown" }
 
 # KotlinX
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }

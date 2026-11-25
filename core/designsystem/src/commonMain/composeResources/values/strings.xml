@@ -19,6 +19,10 @@
     <string name="mode_preview">Preview</string>
     <string name="toggle_edit_or_preview">Edit or preview</string>
 
+    <!-- MarkdownEditor, MarkdownPreview -->
+    <string name="editor_placeholder">Start writing. Markdown works here.</string>
+    <string name="editor_label">Note text</string>
+
     <!-- SearchField -->
     <string name="search_notes">Search notes</string>
     <string name="clear_search">Clear search</string>
