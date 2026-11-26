@@ -63,7 +63,7 @@ The layout follows the `kmp-module-structure` skill. Read it before adding a mod
 | `:core:domain` | Shared models, repository interfaces, `Result` / `EmptyResult` / `Error` / `DataError` | `kmp.library` |
 | `:core:database` | Room database (`MyLoggizDatabase`, the `notes` table), entities, DAOs, migrations; exported schemas in `schemas/` | `kmp.library` + `room` |
 | `:core:data` | Repository implementations, mappers | `kmp.library` |
-| `:core:files` | Our own file picking and saving for `.md` import/export (`expect`/`actual`: Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS) | `kmp.library` |
+| `:core:files` | General-purpose file open/save as Compose launchers (`rememberFilePicker`, `rememberFileSaver`): Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS. Knows nothing about Markdown; callers pass filters and limits | `cmp.library` |
 | `:core:presentation` | `UiText`, `ObserveAsEvents`, shared error → `UiText` mappings, shared UI helpers | `cmp.library` |
 | `:core:designsystem` | Pocket theme, tokens, fonts, icon object, all reusable components, Markdown rendering components. Brand logo in `composeResources/drawable/` | `cmp.library` |
 | `:feature:myloggiz:{domain,data,presentation}` | Notes list, note screen (edit/preview, toolbar), pin, delete, import/export | `kmp.library` / `kmp.library` / `cmp.feature` |
