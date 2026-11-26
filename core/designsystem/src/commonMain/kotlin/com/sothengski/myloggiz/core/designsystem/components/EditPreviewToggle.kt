@@ -44,8 +44,9 @@ enum class NoteMode {
 
 /**
  * Two-segment Edit / Preview switch in the note bar: `c-surface` pill track
- * with a 4dp inset, 40dp segments with a 20dp icon and a `labelLarge` label.
- * The selected segment uses `c-primaryContainer`. There is no disabled state.
+ * with a 4dp inset, 40dp segments with a 20dp icon and a `labelLarge` label,
+ * 48dp tall overall. The selected segment uses `c-primaryContainer`.
+ * There is no disabled state.
  */
 @Composable
 fun EditPreviewToggle(
@@ -62,16 +63,24 @@ fun EditPreviewToggle(
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
+        // Each segment already sits in a 48dp touch target, which centres the
+        // 40dp segment with 4dp above and below: that slack is the vertical
+        // inset, so only the horizontal inset is padding.
         SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.padding(ToggleInset),
-            space = SegmentGap,
+            modifier = Modifier.padding(horizontal = ToggleInset),
+            // The row spaces segments by -space (it overlaps M3 borders).
+            space = -SegmentGap,
         ) {
             NoteMode.entries.forEach { segment ->
                 SegmentedButton(
                     selected = segment == mode,
                     onClick = { onModeChange(segment) },
                     shape = PocketShapes.full,
-                    modifier = Modifier.pocketFocusRing(PocketShapes.full, scheme.primary),
+                    modifier = Modifier.pocketFocusRing(
+                        shape = PocketShapes.full,
+                        color = scheme.primary,
+                        visualHeight = SegmentHeight,
+                    ),
                     colors = SegmentedButtonDefaults.colors(
                         activeContainerColor = scheme.primaryContainer,
                         activeContentColor = scheme.onPrimaryContainer,
@@ -94,6 +103,7 @@ fun EditPreviewToggle(
 
 private val ToggleInset = 4.dp
 private val SegmentGap = 2.dp
+private val SegmentHeight = 40.dp
 
 private val NoteMode.icon: ImageVector
     get() = when (this) {
