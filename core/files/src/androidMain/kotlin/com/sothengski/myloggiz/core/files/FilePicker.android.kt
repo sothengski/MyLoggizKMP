@@ -34,7 +34,10 @@ actual fun rememberFilePicker(
     // Saveable so a picker opened before process death still counts as open.
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    // Remembered: the contract is a key of the launcher's registration, so a new
+    // instance on every recomposition would unregister and register it again.
+    val contract = remember { ActivityResultContracts.OpenDocument() }
+    val launcher = rememberLauncherForActivityResult(contract) { uri ->
         isOpen = false
         if (uri == null) {
             currentOnResult(Result.Success(null))

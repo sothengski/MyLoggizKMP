@@ -40,7 +40,9 @@ actual fun rememberFileSaver(
     // True while bytes are staged or copied; not saveable, so it can never outlive the screen.
     var isBusy by remember { mutableStateOf(false) }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mimeType)) { uri ->
+    // Remembered: the contract is a key of the launcher's registration (see rememberFilePicker).
+    val contract = remember(mimeType) { ActivityResultContracts.CreateDocument(mimeType) }
+    val launcher = rememberLauncherForActivityResult(contract) { uri ->
         // Clear the saveable state first, so a cancelled copy can't leave the saver stuck.
         val path = stagedPath
         stagedPath = null
