@@ -4,16 +4,21 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,10 +48,10 @@ enum class NoteMode {
 }
 
 /**
- * Two-segment Edit / Preview switch in the note bar: `c-surface` pill track
- * with a 4dp inset, 40dp segments with a 20dp icon and a `labelLarge` label,
- * 48dp tall overall. The selected segment uses `c-primaryContainer`.
- * There is no disabled state.
+ * Two-segment Edit / Preview switch in the note bar: a 44dp `c-surface` pill
+ * track (the same height as a [PocketButton]) with a 4dp inset around 36dp
+ * segments, each with a 20dp icon and a `labelLarge` label. The selected
+ * segment uses `c-primaryContainer`. There is no disabled state.
  */
 @Composable
 fun EditPreviewToggle(
@@ -56,54 +61,71 @@ fun EditPreviewToggle(
 ) {
     val groupLabel = stringResource(Res.string.toggle_edit_or_preview)
     val scheme = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier.semantics { contentDescription = groupLabel },
-        shape = PocketShapes.full,
-        color = scheme.surfaceContainerLowest,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
+    val trackColor = scheme.surfaceContainerLowest
+    // Each 36dp segment sits centred in its 48dp touch target, so the row is
+    // 48dp tall. The 44dp track is drawn behind it, like a button's 44dp
+    // container inside its 48dp touch target, which leaves the 4dp inset.
+    SingleChoiceSegmentedButtonRow(
+        modifier = modifier
+            .semantics { contentDescription = groupLabel }
+            .drawBehind { drawTrack(trackColor) }
+            .padding(horizontal = ToggleInset),
+        // The row spaces segments by -space (it overlaps M3 borders).
+        space = -SegmentGap,
     ) {
-        // Each segment already sits in a 48dp touch target, which centres the
-        // 40dp segment with 4dp above and below: that slack is the vertical
-        // inset, so only the horizontal inset is padding.
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.padding(horizontal = ToggleInset),
-            // The row spaces segments by -space (it overlaps M3 borders).
-            space = -SegmentGap,
-        ) {
-            NoteMode.entries.forEach { segment ->
-                SegmentedButton(
-                    selected = segment == mode,
-                    onClick = { onModeChange(segment) },
-                    shape = PocketShapes.full,
-                    modifier = Modifier.pocketFocusRing(
+        NoteMode.entries.forEach { segment ->
+            SegmentedButton(
+                selected = segment == mode,
+                onClick = { onModeChange(segment) },
+                shape = PocketShapes.full,
+                // A non-zero min height overrides M3's 40dp segment minimum.
+                modifier = Modifier
+                    .pocketFocusRing(
                         shape = PocketShapes.full,
                         color = scheme.primary,
                         visualHeight = SegmentHeight,
-                    ),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = scheme.primaryContainer,
-                        activeContentColor = scheme.onPrimaryContainer,
-                        activeBorderColor = Color.Transparent,
-                        inactiveContainerColor = Color.Transparent,
-                        inactiveContentColor = scheme.onSurfaceVariant,
-                        inactiveBorderColor = Color.Transparent,
-                    ),
-                    border = BorderStroke(width = 1.dp, color = Color.Transparent),
-                    contentPadding = PaddingValues(start = 12.dp, end = 14.dp),
-                    icon = {
-                        PocketIcon(segment.icon, contentDescription = null, size = PocketSizes.iconControl)
-                    },
-                    label = { Text(stringResource(segment.label)) },
-                )
-            }
+                    )
+                    .heightIn(min = SegmentHeight),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = scheme.primaryContainer,
+                    activeContentColor = scheme.onPrimaryContainer,
+                    activeBorderColor = Color.Transparent,
+                    inactiveContainerColor = Color.Transparent,
+                    inactiveContentColor = scheme.onSurfaceVariant,
+                    inactiveBorderColor = Color.Transparent,
+                ),
+                border = BorderStroke(width = 1.dp, color = Color.Transparent),
+                contentPadding = PaddingValues(start = 12.dp, end = 14.dp),
+                icon = {
+                    PocketIcon(segment.icon, contentDescription = null, size = PocketSizes.iconControl)
+                },
+                label = { Text(stringResource(segment.label)) },
+            )
         }
     }
 }
 
+/**
+ * The pill track: 44dp tall and centred in the 48dp row. When a large font
+ * grows the segments past the touch target, the track fills the row instead.
+ */
+private fun DrawScope.drawTrack(color: Color) {
+    val trackHeight = if (size.height > PocketSizes.touchTarget.toPx()) {
+        size.height
+    } else {
+        minOf(PocketSizes.control.toPx(), size.height)
+    }
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(0f, (size.height - trackHeight) / 2),
+        size = Size(size.width, trackHeight),
+        cornerRadius = CornerRadius(trackHeight / 2),
+    )
+}
+
 private val ToggleInset = 4.dp
 private val SegmentGap = 2.dp
-private val SegmentHeight = 40.dp
+private val SegmentHeight = 36.dp
 
 private val NoteMode.icon: ImageVector
     get() = when (this) {

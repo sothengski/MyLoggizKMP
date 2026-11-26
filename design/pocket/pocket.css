@@ -63,7 +63,7 @@
 
 /* ---------- Edit / Preview toggle ---------- */
 .pk-toggle{display:inline-flex;background:var(--c-surface);border-radius:var(--r-full);padding:4px;gap:2px}
-.pk-toggle button{height:40px;padding:0 14px 0 12px;border-radius:var(--r-full);font:var(--t-labelLarge);letter-spacing:var(--ls-labelLarge);color:var(--c-onSurfaceVariant);display:flex;align-items:center;gap:6px}
+.pk-toggle button{height:36px;padding:0 14px 0 12px;border-radius:var(--r-full);font:var(--t-labelLarge);letter-spacing:var(--ls-labelLarge);color:var(--c-onSurfaceVariant);display:flex;align-items:center;gap:6px}
 .pk-toggle button[aria-pressed="true"]{background:var(--c-primaryContainer);color:var(--c-onPrimaryContainer)}
 
 /* ---------- Search field ---------- */
