@@ -115,7 +115,7 @@ private fun ContentResolver.finishSave(stagedPath: String?, uri: Uri?): Result<S
                 output.use { out -> staged.inputStream().use { it.copyTo(out) } }
                 // The file is saved; a failing name lookup must not undo that.
                 val name = runCatching { queryOpenableInfo(uri).displayName }.getOrNull()
-                Result.Success(SavedFile(name ?: uri.lastPathSegment ?: ""))
+                Result.Success(SavedFile(name ?: nameFromPathSegment(uri.lastPathSegment)))
             }
         }
     } catch (e: CancellationException) {

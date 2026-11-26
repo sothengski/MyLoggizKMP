@@ -69,7 +69,7 @@ actual fun rememberFilePicker(
 private fun ContentResolver.readPickedFile(uri: Uri, maxBytes: Long): Result<PickedFile, FileError> {
     return try {
         val info = queryOpenableInfo(uri)
-        val name = info.displayName ?: uri.lastPathSegment ?: ""
+        val name = info.displayName ?: nameFromPathSegment(uri.lastPathSegment)
         if (info.size != null && info.size > maxBytes) return Result.Error(FileError.TOO_LARGE)
 
         val stream = openInputStream(uri) ?: return Result.Error(FileError.READ_FAILED)
