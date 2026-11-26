@@ -69,7 +69,8 @@ enum class FormattingTool {
 }
 
 /**
- * The floating Markdown toolbar above the keyboard: `c-surface` bar, `r-lg`,
+ * The floating Markdown toolbar above the keyboard: `c-surface` bar, `r-sm`
+ * (the same radius as its buttons),
  * `e-1` shadow, `s-1` padding, eight 44dp tool buttons with `c-primary` icons.
  * Show it only in edit mode while the body has focus; the screen places it
  * `s-2` from the screen edges.
@@ -83,9 +84,9 @@ fun FormattingToolbar(
     val toolbarLabel = stringResource(Res.string.toolbar_formatting)
     Surface(
         modifier = modifier
-            .pocketShadow(PocketElevation.Level1, MyLoggizTheme.colors, PocketShapes.lg)
+            .pocketShadow(PocketElevation.Level1, MyLoggizTheme.colors, PocketShapes.sm)
             .semantics { contentDescription = toolbarLabel },
-        shape = PocketShapes.lg,
+        shape = PocketShapes.sm,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
