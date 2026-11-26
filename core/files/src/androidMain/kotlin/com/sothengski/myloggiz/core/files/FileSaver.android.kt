@@ -1,7 +1,6 @@
 package com.sothengski.myloggiz.core.files
 
 import android.content.ContentResolver
-import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -23,8 +22,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
-
-private const val STAGING_DIR = "file-saver"
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Composable
 actual fun rememberFileSaver(
@@ -67,10 +66,19 @@ actual fun rememberFileSaver(
                     return
                 }
                 isBusy = true
+                // Named before writing, so a write cut short can still be deleted.
+                val staged = File(File(context.cacheDir, STAGING_DIR), UUID.randomUUID().toString())
                 scope.launch {
-                    val staged = withContext(Dispatchers.IO) { context.stage(bytes) }
-                    isBusy = false
-                    if (staged == null) {
+                    val isStaged = try {
+                        withContext(Dispatchers.IO) { stage(staged, bytes) }
+                    } catch (e: CancellationException) {
+                        // The screen went away mid-write: nothing will save this file.
+                        staged.delete()
+                        throw e
+                    } finally {
+                        isBusy = false
+                    }
+                    if (!isStaged) {
                         currentOnResult(Result.Error(FileError.WRITE_FAILED))
                         return@launch
                     }
@@ -89,15 +97,23 @@ actual fun rememberFileSaver(
     }
 }
 
-/** Writes [bytes] to a new file in the app's cache, or returns null if that fails. */
-private fun Context.stage(bytes: ByteArray): File? {
-    val file = File(File(cacheDir, STAGING_DIR).apply { mkdirs() }, UUID.randomUUID().toString())
+/**
+ * Writes [bytes] to [file] in the staging folder and returns whether that worked.
+ * Also deletes files left over from saves that never finished.
+ */
+private fun stage(file: File, bytes: ByteArray): Boolean {
     return try {
+        val folder = file.parentFile ?: return false
+        folder.mkdirs()
+        val now = Clock.System.now()
+        folder.listFiles()?.forEach { old ->
+            if (isStaleStagedFile(Instant.fromEpochMilliseconds(old.lastModified()), now)) old.delete()
+        }
         file.writeBytes(bytes)
-        file
+        true
     } catch (e: Exception) {
         file.delete()
-        null
+        false
     }
 }
 
