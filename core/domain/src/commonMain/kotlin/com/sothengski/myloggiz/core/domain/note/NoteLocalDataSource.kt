@@ -8,11 +8,18 @@ import kotlinx.coroutines.flow.Flow
 /** The notes stored on this device. */
 interface NoteLocalDataSource {
 
-    /** Every note: pinned first, then most recently edited. */
-    fun observeNotes(): Flow<List<Note>>
+    /**
+     * Every note: pinned first, then most recently edited. Re-emits on every
+     * change. A failure (such as a full disk when the database is first opened)
+     * is emitted as [Result.Error] and ends the flow; it is never thrown.
+     */
+    fun observeNotes(): Flow<Result<List<Note>, DataError.Local>>
 
-    /** The note with [id]; emits `null` once it is deleted. */
-    fun observeNote(id: Long): Flow<Note?>
+    /**
+     * The note with [id]; emits `Result.Success(null)` once it is deleted.
+     * Failures are emitted as [Result.Error] and end the flow, as for [observeNotes].
+     */
+    fun observeNote(id: Long): Flow<Result<Note?, DataError.Local>>
 
     /**
      * Creates an unpinned note, created and edited now, and returns its ID.

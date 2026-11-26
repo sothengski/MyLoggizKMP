@@ -9,6 +9,7 @@ import com.sothengski.myloggiz.core.domain.note.Note
 import com.sothengski.myloggiz.core.domain.note.NoteLocalDataSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
@@ -21,11 +22,19 @@ class RoomNoteDataSource(
     private val clock: Clock,
 ) : NoteLocalDataSource {
 
-    override fun observeNotes(): Flow<List<Note>> =
-        dao.observeNotes().map { notes -> notes.map { it.toNote() } }
+    override fun observeNotes(): Flow<Result<List<Note>, DataError.Local>> =
+        dao.observeNotes().asResults { notes -> notes.map { it.toNote() } }
 
-    override fun observeNote(id: Long): Flow<Note?> =
-        dao.observeNote(id).map { it?.toNote() }
+    override fun observeNote(id: Long): Flow<Result<Note?, DataError.Local>> =
+        dao.observeNote(id).asResults { it?.toNote() }
+
+    /** Wraps each emission in [Result.Success]; a failure becomes one [Result.Error] and ends the flow. */
+    private fun <T, R> Flow<T>.asResults(transform: (T) -> R): Flow<Result<R, DataError.Local>> =
+        map<T, Result<R, DataError.Local>> { Result.Success(transform(it)) }
+            .catch { e ->
+                if (e is CancellationException) throw e
+                emit(Result.Error(e.toLocalError()))
+            }
 
     override suspend fun createNote(title: String, body: String): Result<Long, DataError.Local> = local {
         val now = clock.now().toEpochMilliseconds()
@@ -60,11 +69,12 @@ class RoomNoteDataSource(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Result.Error(if (e.isDiskFull()) DataError.Local.DISK_FULL else DataError.Local.UNKNOWN)
+        Result.Error(e.toLocalError())
     }
 
-    private fun Exception.isDiskFull(): Boolean {
+    private fun Throwable.toLocalError(): DataError.Local {
         val text = message.orEmpty()
-        return text.contains("SQLITE_FULL") || text.contains("database or disk is full", ignoreCase = true)
+        val isDiskFull = text.contains("SQLITE_FULL") || text.contains("database or disk is full", ignoreCase = true)
+        return if (isDiskFull) DataError.Local.DISK_FULL else DataError.Local.UNKNOWN
     }
 }

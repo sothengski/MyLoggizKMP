@@ -10,10 +10,10 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotNull
-import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.sothengski.myloggiz.core.domain.DataError
 import com.sothengski.myloggiz.core.domain.Result
+import com.sothengski.myloggiz.core.domain.note.Note
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -150,7 +150,28 @@ class RoomNoteDataSourceTest {
         dataSource.setPinned(2, true)
 
         dataSource.observeNotes().test {
-            assertThat(awaitItem().map { it.id }).containsExactly(2L, 1L)
+            val notes = (awaitItem() as Result.Success<List<Note>>).data
+            assertThat(notes.map { it.id }).containsExactly(2L, 1L)
+        }
+    }
+
+    @Test
+    fun `observeNotes reports a failure as an error instead of throwing`() = runTest {
+        dao.observeFailure = RuntimeException("Error code: 13, message: database or disk is full")
+
+        dataSource.observeNotes().test {
+            assertThat(awaitItem()).isEqualTo(Result.Error(DataError.Local.DISK_FULL))
+            awaitComplete()
+        }
+    }
+
+    @Test
+    fun `observeNote reports a failure as an error instead of throwing`() = runTest {
+        dao.observeFailure = IllegalStateException("database closed")
+
+        dataSource.observeNote(1).test {
+            assertThat(awaitItem()).isEqualTo(Result.Error(DataError.Local.UNKNOWN))
+            awaitComplete()
         }
     }
 
@@ -159,9 +180,9 @@ class RoomNoteDataSourceTest {
         dataSource.createNote("Short-lived", "")
 
         dataSource.observeNote(1).test {
-            assertThat(awaitItem()).isNotNull()
+            assertThat((awaitItem() as Result.Success<Note?>).data).isNotNull()
             dataSource.deleteNote(1)
-            assertThat(awaitItem()).isNull()
+            assertThat(awaitItem()).isEqualTo(Result.Success(null))
         }
     }
 }

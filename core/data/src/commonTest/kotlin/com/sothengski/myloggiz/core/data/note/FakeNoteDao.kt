@@ -9,15 +9,17 @@ import kotlinx.coroutines.flow.map
 /**
  * In-memory [NoteDao] that mirrors the SQL: same list order, writes touch only
  * their own columns and return the number of rows changed. Set [failure] to
- * make every write throw it.
+ * make every write throw it, and [observeFailure] to make the observe flows throw it.
  */
 class FakeNoteDao : NoteDao {
 
     val rows = MutableStateFlow<List<NoteEntity>>(emptyList())
     var failure: Throwable? = null
+    var observeFailure: Throwable? = null
     private var nextId = 1L
 
     override fun observeNotes(): Flow<List<NoteEntity>> = rows.map { notes ->
+        observeFailure?.let { throw it }
         notes.sortedWith(
             compareByDescending<NoteEntity> { it.isPinned }
                 .thenByDescending { it.editedAt }
@@ -25,7 +27,10 @@ class FakeNoteDao : NoteDao {
         )
     }
 
-    override fun observeNote(id: Long): Flow<NoteEntity?> = rows.map { notes -> notes.find { it.id == id } }
+    override fun observeNote(id: Long): Flow<NoteEntity?> = rows.map { notes ->
+        observeFailure?.let { throw it }
+        notes.find { it.id == id }
+    }
 
     override suspend fun insert(note: NoteEntity): Long {
         failure?.let { throw it }
