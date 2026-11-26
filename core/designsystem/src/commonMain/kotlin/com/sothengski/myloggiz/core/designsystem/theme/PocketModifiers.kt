@@ -30,8 +30,10 @@ fun Modifier.pocketShadow(
 ): Modifier = dropShadow(shape = shape, shadow = elevation.shadow(colors))
 
 /**
- * The Pocket focus ring: a 2dp ring in [color] (c-primary), drawn 2dp outside
- * the visual control while it, or a child, has focus (keyboard / d-pad).
+ * The Pocket focus ring: a 2dp ring in [color], drawn just inside the edge of
+ * the visual control while it, or a child, has focus (keyboard / d-pad), so a
+ * focused control keeps the same size as in every other state. [color] is
+ * `c-primary`, or `c-onPrimary` on a `c-primary` container.
  *
  * Place it before the focusable in the modifier chain. When the control is
  * drawn smaller than its layout (a 44dp button inside a 48dp touch target),
@@ -44,7 +46,6 @@ fun Modifier.pocketFocusRing(
     visualHeight: Dp = Dp.Unspecified,
 ): Modifier = this then FocusRingElement(shape, color, visualWidth, visualHeight)
 
-private val FocusRingGap = 2.dp
 private val FocusRingWidth = 2.dp
 
 private data class FocusRingElement(
@@ -89,12 +90,13 @@ private class FocusRingNode(
         if (!isFocused) return
         val width = if (visualWidth == Dp.Unspecified) size.width else minOf(visualWidth.toPx(), size.width)
         val height = if (visualHeight == Dp.Unspecified) size.height else minOf(visualHeight.toPx(), size.height)
+        // Centre the stroke half its width inside the edge so it never draws outside.
         val strokePx = FocusRingWidth.toPx()
-        val outset = FocusRingGap.toPx() + strokePx / 2
-        val ringSize = Size(width + outset * 2, height + outset * 2)
+        val inset = strokePx / 2
+        val ringSize = Size(width - inset * 2, height - inset * 2)
         val topLeft = Offset(
-            x = (size.width - width) / 2 - outset,
-            y = (size.height - height) / 2 - outset,
+            x = (size.width - width) / 2 + inset,
+            y = (size.height - height) / 2 + inset,
         )
         val outline = shape.createOutline(ringSize, layoutDirection, this)
         translate(topLeft.x, topLeft.y) {

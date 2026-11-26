@@ -35,7 +35,8 @@ fun NewNoteFab(
         icon = { PocketIcon(PocketIcons.Pencil, contentDescription = null) },
         onClick = onClick,
         modifier = modifier
-            .pocketFocusRing(PocketShapes.lg, scheme.primary)
+            // c-onPrimary: a c-primary ring would vanish on the c-primary container.
+            .pocketFocusRing(PocketShapes.lg, scheme.onPrimary)
             .pocketShadow(PocketElevation.Level2, MyLoggizTheme.colors, PocketShapes.lg),
         shape = PocketShapes.lg,
         containerColor = scheme.primary,

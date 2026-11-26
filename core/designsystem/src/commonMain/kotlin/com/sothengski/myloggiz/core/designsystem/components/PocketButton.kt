@@ -54,8 +54,10 @@ fun PocketButton(
 ) {
     val scheme = MaterialTheme.colorScheme
     val extra = MyLoggizTheme.colors
+    // A c-primary ring would vanish on the c-primary Filled container.
+    val ringColor = if (kind == PocketButtonKind.Filled) scheme.onPrimary else scheme.primary
     val buttonModifier = modifier
-        .pocketFocusRing(PocketShapes.full, scheme.primary, visualHeight = PocketSizes.control)
+        .pocketFocusRing(PocketShapes.full, ringColor, visualHeight = PocketSizes.control)
         .heightIn(min = PocketSizes.control)
     val content: @Composable () -> Unit = {
         if (icon != null) {

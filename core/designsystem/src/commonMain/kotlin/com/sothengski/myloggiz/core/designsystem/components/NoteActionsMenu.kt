@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,6 +29,7 @@ import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
 import com.sothengski.myloggiz.core.designsystem.theme.PocketPreview
 import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSpacing
+import com.sothengski.myloggiz.core.designsystem.theme.pocketFocusRing
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -108,6 +110,7 @@ private fun MenuItem(
     DropdownMenuItem(
         text = { Text(label, style = MaterialTheme.typography.labelLarge) },
         onClick = onClick,
+        modifier = Modifier.pocketFocusRing(RectangleShape, MaterialTheme.colorScheme.primary),
         leadingIcon = {
             // M3 puts 12dp between icon and label; Pocket uses 14dp.
             PocketIcon(icon, contentDescription = null, modifier = Modifier.padding(end = 2.dp))
