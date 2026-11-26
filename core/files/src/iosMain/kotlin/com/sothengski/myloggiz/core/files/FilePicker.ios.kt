@@ -85,9 +85,10 @@ private fun readPickedFile(url: NSURL, maxBytes: Long): Result<PickedFile, FileE
         val stream = NSInputStream(uRL = url)
         stream.open()
         try {
-            readLimited(maxBytes) { buffer ->
+            readLimited(maxBytes, sizeHint = size?.longLongValue) { buffer, offset, length ->
+                // readLimited never asks for 0 bytes, so offset is always inside the buffer.
                 val count = buffer.usePinned { pinned ->
-                    stream.read(pinned.addressOf(0).reinterpret(), buffer.size.convert())
+                    stream.read(pinned.addressOf(offset).reinterpret(), length.convert())
                 }
                 when {
                     count > 0 -> count.toInt()

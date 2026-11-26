@@ -76,7 +76,9 @@ private fun ContentResolver.readPickedFile(uri: Uri, maxBytes: Long): Result<Pic
         if (info.size != null && info.size > maxBytes) return Result.Error(FileError.TOO_LARGE)
 
         val stream = openInputStream(uri) ?: return Result.Error(FileError.READ_FAILED)
-        stream.use { input -> readLimited(maxBytes) { buffer -> input.read(buffer) } }
+        stream.use { input ->
+            readLimited(maxBytes, sizeHint = info.size) { buffer, offset, length -> input.read(buffer, offset, length) }
+        }
             .map { PickedFile(name, it) }
     } catch (e: CancellationException) {
         throw e
