@@ -60,8 +60,7 @@ actual fun rememberFilePicker(
                     asCopy = true,
                 )
                 picker.allowsMultipleSelection = false
-                picker.delegate = delegate
-                viewController.topPresented().presentViewController(picker, animated = true, completion = null)
+                viewController.presentPicker(picker, delegate)
             }
         }
     }

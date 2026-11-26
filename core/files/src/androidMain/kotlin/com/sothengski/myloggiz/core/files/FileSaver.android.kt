@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.sothengski.myloggiz.core.domain.Result
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -36,13 +37,20 @@ actual fun rememberFileSaver(
     // Saveable so the staged bytes are found again after process death. Non-null
     // means a save is in progress.
     var stagedPath by rememberSaveable { mutableStateOf<String?>(null) }
-    var isStaging by remember { mutableStateOf(false) }
+    // True while bytes are staged or copied; not saveable, so it can never outlive the screen.
+    var isBusy by remember { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mimeType)) { uri ->
+        // Clear the saveable state first, so a cancelled copy can't leave the saver stuck.
         val path = stagedPath
+        stagedPath = null
+        isBusy = true
         scope.launch {
-            val result = withContext(Dispatchers.IO) { context.contentResolver.finishSave(path, uri) }
-            stagedPath = null
+            // The copy finishes (and cleans up) even if the screen goes away meanwhile.
+            val result = withContext(NonCancellable + Dispatchers.IO) {
+                context.contentResolver.finishSave(path, uri)
+            }
+            isBusy = false
             currentOnResult(result)
         }
     }
@@ -50,16 +58,16 @@ actual fun rememberFileSaver(
     return remember(launcher) {
         object : FileSaverLauncher {
             override fun launch(suggestedName: String, bytes: ByteArray) {
-                if (stagedPath != null || isStaging) return
+                if (stagedPath != null || isBusy) return
                 val name = safeFileName(suggestedName)
                 if (name.isEmpty()) {
                     currentOnResult(Result.Error(FileError.WRITE_FAILED))
                     return
                 }
-                isStaging = true
+                isBusy = true
                 scope.launch {
                     val staged = withContext(Dispatchers.IO) { context.stage(bytes) }
-                    isStaging = false
+                    isBusy = false
                     if (staged == null) {
                         currentOnResult(Result.Error(FileError.WRITE_FAILED))
                         return@launch
@@ -105,8 +113,9 @@ private fun ContentResolver.finishSave(stagedPath: String?, uri: Uri?): Result<S
             else -> {
                 val output = openOutputStream(uri, "wt") ?: return failSave(uri)
                 output.use { out -> staged.inputStream().use { it.copyTo(out) } }
-                val name = queryOpenableInfo(uri).displayName ?: uri.lastPathSegment ?: ""
-                Result.Success(SavedFile(name))
+                // The file is saved; a failing name lookup must not undo that.
+                val name = runCatching { queryOpenableInfo(uri).displayName }.getOrNull()
+                Result.Success(SavedFile(name ?: uri.lastPathSegment ?: ""))
             }
         }
     } catch (e: CancellationException) {

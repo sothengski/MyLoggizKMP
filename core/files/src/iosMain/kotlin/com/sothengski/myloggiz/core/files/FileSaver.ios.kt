@@ -83,8 +83,7 @@ actual fun rememberFileSaver(
                         return@launch
                     }
                     val picker = UIDocumentPickerViewController(forExportingURLs = listOf(file), asCopy = true)
-                    picker.delegate = delegate
-                    viewController.topPresented().presentViewController(picker, animated = true, completion = null)
+                    viewController.presentPicker(picker, delegate)
                 }
             }
         }
