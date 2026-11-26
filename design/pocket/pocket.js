@@ -73,9 +73,9 @@ const TYPE = [
 const SPACE = [['s-1', 4], ['s-2', 8], ['s-3', 12], ['s-4', 16], ['s-5', 20], ['s-6', 24], ['s-8', 32], ['s-12', 48]];
 const RADIUS = [
   ['r-xs', 6, 'Inline code, search highlight, link pressed'],
-  ['r-sm', 12, 'Toolbar buttons'],
+  ['r-sm', 12, 'Formatting toolbar and its buttons'],
   ['r-md', 16, 'Checklist rows, code blocks, menus, snackbars'],
-  ['r-lg', 20, 'Note cards, results, New note button, toolbar, quotes'],
+  ['r-lg', 20, 'Note cards, results, New note button, quotes'],
   ['r-xl', 24, 'Pinned tiles'],
   ['r-xxl', 28, 'Dialogs, empty-state art'],
   ['r-full', 999, 'Icon buttons, toggle, search field, chips, buttons'],

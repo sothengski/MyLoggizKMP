@@ -130,7 +130,7 @@ All text pairs pass AA (4.5:1) in both themes. Lowest pairs: `c-primary` on `c-p
 ## Spacing, radius, elevation, sizes
 
 - **Spacing (4dp grid):** `s-1` 4 · `s-2` 8 · `s-3` 12 · `s-4` 16 · `s-5` 20 · `s-6` 24 · `s-8` 32 · `s-12` 48. Screen gutter `s-4`; card gap `s-2`; tile gap `s-3`; note body padding `s-6`.
-- **Radius:** `r-xs` 6 (inline code, highlights) · `r-sm` 12 (toolbar buttons) · `r-md` 16 (checklist rows, code blocks, menus, snackbars) · `r-lg` 20 (cards, results, New note, toolbar, quotes) · `r-xl` 24 (pinned tiles) · `r-xxl` 28 (dialogs, empty-state art) · `r-full` (pills: buttons, icon buttons, toggle, search field, chips).
+- **Radius:** `r-xs` 6 (inline code, highlights) · `r-sm` 12 (formatting toolbar and its buttons) · `r-md` 16 (checklist rows, code blocks, menus, snackbars) · `r-lg` 20 (cards, results, New note, quotes) · `r-xl` 24 (pinned tiles) · `r-xxl` 28 (dialogs, empty-state art) · `r-full` (pills: buttons, icon buttons, toggle, search field, chips).
 - **Elevation:** `e-0` none (cards, tiles, fields) · `e-1` toolbar · `e-2` New note · `e-3` menus, dialogs, snackbars. Light shadows are tinted blue; dark shadows are black.
 - **Sizes:** touch target 48 · buttons and icon buttons 44 · New note 56 · search field 52 · icons 24 (20 in controls, 16 in chips, 40 in empty states) · pinned tile min height 156.
 
@@ -143,7 +143,7 @@ Every tappable component shares one state model (the `.pk-sl` state layer):
 | Enabled | Base colours |
 | Hovered (web, desktop) | Content colour at 8 % over the container |
 | Pressed | Content colour at 10 % |
-| Focused (keyboard) | 10 % layer plus a 2dp `c-primary` ring, 2dp outside |
+| Focused (keyboard) | 10 % layer plus a 2dp ring drawn inside the edge, so the component keeps its size: `c-primary`, or `c-onPrimary` on a `c-primary` container (Filled button, New note) |
 | Disabled | Content `c-disabledContent`, container `c-disabledContainer`, no shadow |
 | Selected / checked | Component-specific: `c-primaryContainer` segment, `c-primary` checkbox |
 

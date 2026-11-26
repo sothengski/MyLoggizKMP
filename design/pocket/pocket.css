@@ -19,7 +19,8 @@
 /* --------------------------------------------------------------------------
    State layer (shared by every tappable component)
    pressed  = content colour at 10 %
-   focused  = content colour at 10 % + 2dp primary focus ring
+   focused  = content colour at 10 % + 2dp focus ring inside the edge (the
+              component keeps its size); c-onPrimary on c-primary containers
    disabled = content onSurface 38 %, container onSurface 12 %
    The forced classes (.is-pressed, .is-focused) render the states statically
    for documentation; :active and :focus-visible drive the same styles live.
@@ -29,7 +30,8 @@
 .pk-sl:hover::after,.pk-sl.is-hovered::after{opacity:.08}
 @media (hover:none){.pk-sl:hover::after{opacity:0}}
 .pk-sl:active::after,.pk-sl.is-pressed::after{opacity:.10}
-.pk-sl:focus-visible,.pk-sl.is-focused{outline:2px solid var(--c-primary);outline-offset:2px}
+.pk-sl:focus-visible,.pk-sl.is-focused{outline:2px solid var(--c-primary);outline-offset:-2px}
+.pk-fab.pk-sl:focus-visible,.pk-fab.pk-sl.is-focused,.pk-btn.filled.pk-sl:focus-visible,.pk-btn.filled.pk-sl.is-focused{outline-color:var(--c-onPrimary)}
 .pk-sl:focus-visible::after,.pk-sl.is-focused::after{opacity:.10}
 .pk-sl:disabled{cursor:default}
 .pk-sl:disabled::after,.pk-sl:disabled:hover::after{opacity:0}
@@ -55,7 +57,7 @@
 .pk-iconbtn.sm{width:40px;height:40px;margin:4px}
 
 /* ---------- Formatting toolbar ---------- */
-.pk-toolbar{flex:none;display:flex;justify-content:space-between;margin:0 var(--s-2) var(--s-2);padding:var(--s-1);background:var(--c-surface);border-radius:var(--r-lg);box-shadow:var(--e-1)}
+.pk-toolbar{flex:none;display:flex;justify-content:space-between;margin:0 var(--s-2) var(--s-2);padding:var(--s-1);background:var(--c-surface);border-radius:var(--r-sm);box-shadow:var(--e-1)}
 .pk-tbtn{width:44px;height:44px;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--c-primary)}
 .pk-tbtn:disabled{color:var(--c-disabledContent)}
 

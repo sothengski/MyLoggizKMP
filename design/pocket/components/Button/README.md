@@ -10,6 +10,6 @@ Pill-shaped text buttons for dialogs and confirmations, in three kinds: filled, 
 | danger | `c-error` | `c-onError` | Delete, the only destructive action |
 | text | none | `c-primary` | Cancel and other dismissive actions |
 
-**States:** hovered 8 %, pressed 10 % state layer in the content colour; focused adds a 2dp `c-primary` ring 2dp out; disabled = `c-disabledContainer` + `c-disabledContent` (text kind: content only).
+**States:** hovered 8 %, pressed 10 % state layer in the content colour; focused adds a 2dp ring inside the edge (`c-onPrimary` on Filled, `c-primary` on Danger and Text), so the button keeps its size; disabled = `c-disabledContainer` + `c-disabledContent` (text kind: content only).
 
 **Rules:** at most one filled or danger button per dialog, placed last (right). Labels are verbs: "Delete", not "OK".
