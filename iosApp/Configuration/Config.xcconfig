@@ -8,4 +8,7 @@ CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0
 // The shared Kotlin framework is only built for iosArm64 and iosSimulatorArm64
 // (no x86_64 simulator target), so never ask Gradle for an x86_64 slice.
+// ARCHS is set explicitly because Android Studio's iOS run configuration builds
+// the framework itself from ARCHS and ignores EXCLUDED_ARCHS; Xcode honours both.
+ARCHS = arm64
 EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64
