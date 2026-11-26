@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -49,9 +48,9 @@ enum class NoteMode {
 
 /**
  * Two-segment Edit / Preview switch in the note bar: a 44dp `c-surface` pill
- * track (the same height as a [PocketButton]) with a 4dp inset around 36dp
- * segments, each with a 20dp icon and a `labelLarge` label. The selected
- * segment uses `c-primaryContainer`. There is no disabled state.
+ * track (the same height as a [PocketButton]) with no inset, so its 44dp
+ * segments fill it, each with a 20dp icon and a `labelLarge` label. The
+ * selected segment uses `c-primaryContainer`. There is no disabled state.
  */
 @Composable
 fun EditPreviewToggle(
@@ -62,14 +61,13 @@ fun EditPreviewToggle(
     val groupLabel = stringResource(Res.string.toggle_edit_or_preview)
     val scheme = MaterialTheme.colorScheme
     val trackColor = scheme.surfaceContainerLowest
-    // Each 36dp segment sits centred in its 48dp touch target, so the row is
+    // Each 44dp segment sits centred in its 48dp touch target, so the row is
     // 48dp tall. The 44dp track is drawn behind it, like a button's 44dp
-    // container inside its 48dp touch target, which leaves the 4dp inset.
+    // container inside its 48dp touch target.
     SingleChoiceSegmentedButtonRow(
         modifier = modifier
             .semantics { contentDescription = groupLabel }
-            .drawBehind { drawTrack(trackColor) }
-            .padding(horizontal = ToggleInset),
+            .drawBehind { drawTrack(trackColor) },
         // The row spaces segments by -space (it overlaps M3 borders).
         space = -SegmentGap,
     ) {
@@ -78,7 +76,7 @@ fun EditPreviewToggle(
                 selected = segment == mode,
                 onClick = { onModeChange(segment) },
                 shape = PocketShapes.full,
-                // A non-zero min height overrides M3's 40dp segment minimum.
+                // A non-zero min height replaces M3's 40dp segment minimum.
                 modifier = Modifier
                     .pocketFocusRing(
                         shape = PocketShapes.full,
@@ -123,9 +121,8 @@ private fun DrawScope.drawTrack(color: Color) {
     )
 }
 
-private val ToggleInset = 4.dp
 private val SegmentGap = 2.dp
-private val SegmentHeight = 36.dp
+private val SegmentHeight = PocketSizes.control
 
 private val NoteMode.icon: ImageVector
     get() = when (this) {
