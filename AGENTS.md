@@ -61,7 +61,7 @@ The layout follows the `kmp-module-structure` skill. Read it before adding a mod
 | `:androidApp` | Thin Android shell: `MainActivity`, `MyLoggizApplication` (starts Koin), manifest, launcher icons | `android.application.compose` |
 | `iosApp/` | Xcode entry point only (`iOSApp.swift` starts Koin) | — |
 | `:core:domain` | Shared models, repository interfaces, `Result` / `EmptyResult` / `Error` / `DataError` | `kmp.library` |
-| `:core:database` | Room database, entities, DAOs (Room not wired yet) | `kmp.library` |
+| `:core:database` | Room database (`MyLoggizDatabase`, the `notes` table), entities, DAOs, migrations; exported schemas in `schemas/` | `kmp.library` + `room` |
 | `:core:data` | Repository implementations, mappers | `kmp.library` |
 | `:core:files` | Our own file picking and saving for `.md` import/export (`expect`/`actual`: Storage Access Framework on Android, `UIDocumentPickerViewController` on iOS) | `kmp.library` |
 | `:core:presentation` | `UiText`, `ObserveAsEvents`, shared error → `UiText` mappings, shared UI helpers | `cmp.library` |
@@ -75,7 +75,7 @@ The layout follows the `kmp-module-structure` skill. Read it before adding a mod
 - Convention plugins live in [`build-logic/convention/`](build-logic/convention/). Module build files only apply a plugin and list project dependencies.
 - `cmp.feature` already adds `:core:domain`, `:core:presentation`, `:core:designsystem`, Koin, lifecycle, saved state and navigation.
 - Every KMP module targets Android (minSdk 26) plus `iosArm64` and `iosSimulatorArm64`. There is no x86_64 simulator, desktop or web target.
-- Room and KSP get their own convention plugin when `:core:database` gets its first entity.
+- `convention.room` (`RoomConventionPlugin`) adds Room, the bundled SQLite driver and KSP for Android, `iosArm64` and `iosSimulatorArm64`. Apply it together with `kmp.library` to a module that owns a Room database.
 
 **Packages:**
 - Every module's package and Android namespace is `com.sothengski.myloggiz` + the module path, e.g. `:core:domain` → `com.sothengski.myloggiz.core.domain`, `:feature:search:presentation` → `com.sothengski.myloggiz.feature.search.presentation`.
@@ -125,6 +125,7 @@ Versions live only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). 
 - **File picking for import/export:** no library. Hand-written `expect`/`actual` behind a common interface: Android Storage Access Framework, iOS `UIDocumentPickerViewController`.
 - **Fonts are bundled** as Compose resources in `:core:designsystem` (`composeResources/font/`): static Google Fonts instances of Bricolage Grotesque 600/700, Figtree 400/400 italic/500/600/700 and JetBrains Mono 400. Their OFL licences live in `core/designsystem/licenses/`.
 - **Extra colours use one CompositionLocal.** Pocket colours without a Material 3 slot (pinned tiles, inverse error, selection, disabled, shadow tints) live in `MyLoggizColors`, provided only by `MyLoggizTheme` and read as `MyLoggizTheme.colors`. This is the single agreed exception to the "no custom `CompositionLocal`s" rule in `kmp-compose-architecture`. Don't add other locals.
+- **Search uses plain queries over the `notes` table, no FTS table.** Matching, title-over-text ranking and snippet highlighting happen in Kotlin in the search feature: SQLite only ignores case for ASCII letters, and FTS can't split scripts written without spaces (Khmer, Thai).
 
 **From the project skills (only what the current spec needs):**
 
@@ -195,7 +196,6 @@ Report the commands you ran and their result. If something fails, say so with th
 
 Ask about these when they become relevant. Once one is agreed, move the answer into the right section above and delete it here.
 
-- **Full-text search implementation** (Room FTS table vs. queries over the notes table) and how title-over-text ranking and snippet highlighting are produced.
 - **compileSdk 37.** Lifecycle 2.11.0 (stable) and navigation 2.10.x need compileSdk 37, which isn't installed. Until we move to 37, the catalog pins lifecycle `2.11.0-beta01` and navigation `2.9.2`. Don't bump them on your own.
 - **Generic error copy.** `DataError.Local` (`DISK_FULL`, `NOT_FOUND`, `UNKNOWN`) has no user-facing text in the design, so there is no `DataError.toUiText()` yet. Ask for the wording before adding it.
 - **CI** (`.github/workflows/ci.yml`) still runs Android lint, which isn't part of the definition of done: keep or drop.

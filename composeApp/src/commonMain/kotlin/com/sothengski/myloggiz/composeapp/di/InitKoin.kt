@@ -1,5 +1,7 @@
 package com.sothengski.myloggiz.composeapp.di
 
+import com.sothengski.myloggiz.core.data.di.coreDataModule
+import com.sothengski.myloggiz.core.database.di.databaseModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -12,6 +14,10 @@ import org.koin.dsl.KoinAppDeclaration
 fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {
         config?.invoke(this)
-        modules()
+        modules(
+            // core
+            databaseModule,
+            coreDataModule,
+        )
     }
 }
