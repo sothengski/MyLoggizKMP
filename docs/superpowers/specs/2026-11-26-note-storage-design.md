@@ -1,6 +1,6 @@
 # Note storage: design
 
-Date: 2026-11-26 · Status: awaiting approval
+Date: 2026-11-26 · Status: approved 2026-11-26, implemented
 
 ## Intent
 
@@ -128,8 +128,8 @@ data class Note(
 )
 
 interface NoteLocalDataSource {
-    fun observeNotes(): Flow<List<Note>>          // list order as above
-    fun observeNote(id: Long): Flow<Note?>         // null once deleted
+    fun observeNotes(): Flow<Result<List<Note>, DataError.Local>>  // list order as above
+    fun observeNote(id: Long): Flow<Result<Note?, DataError.Local>> // Success(null) once deleted
     suspend fun createNote(title: String, body: String): Result<Long, DataError.Local>
     suspend fun updateNote(id: Long, title: String, body: String): EmptyResult<DataError.Local>
     suspend fun setPinned(id: Long, isPinned: Boolean): EmptyResult<DataError.Local>
@@ -138,6 +138,11 @@ interface NoteLocalDataSource {
 ```
 
 `:core:domain` gains a `kotlinx-coroutines-core` dependency for `Flow`.
+
+*Changed at final review:* the observe flows emit `Result` so a failure (for
+example a full disk when the database first opens) arrives as one
+`Result.Error` that ends the flow, matching the goal that failures are never
+thrown. The first draft returned plain `Flow<List<Note>>` / `Flow<Note?>`.
 
 ### `:core:data` (`com.sothengski.myloggiz.core.data.note`)
 
