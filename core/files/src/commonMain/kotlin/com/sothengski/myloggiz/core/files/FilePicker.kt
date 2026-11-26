@@ -16,6 +16,10 @@ import com.sothengski.myloggiz.core.domain.Result
  *
  * A `launch()` while the picker is already open is ignored. On Android the
  * result still arrives after the activity is recreated or the process restored.
+ *
+ * [onResult] may run after the composable has left composition (for example when
+ * the screen is recreated while a file is read), so it should only forward the
+ * result, typically as an action to the screen's ViewModel.
  */
 @Composable
 expect fun rememberFilePicker(

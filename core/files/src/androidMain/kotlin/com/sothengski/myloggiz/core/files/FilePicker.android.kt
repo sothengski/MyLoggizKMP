@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -30,7 +29,6 @@ actual fun rememberFilePicker(
     val contentResolver = LocalContext.current.applicationContext.contentResolver
     val currentOnResult by rememberUpdatedState(onResult)
     val currentMaxBytes by rememberUpdatedState(maxBytes)
-    val scope = rememberCoroutineScope()
     // Saveable so a picker opened before process death still counts as open.
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -42,7 +40,7 @@ actual fun rememberFilePicker(
         if (uri == null) {
             currentOnResult(Result.Success(null))
         } else {
-            scope.launch {
+            fileWorkScope.launch {
                 val result = withContext(Dispatchers.IO) {
                     contentResolver.readPickedFile(uri, currentMaxBytes)
                 }

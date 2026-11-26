@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.sothengski.myloggiz.core.domain.Result
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -46,11 +45,10 @@ actual fun rememberFileSaver(
         val path = stagedPath
         stagedPath = null
         isBusy = true
-        scope.launch {
-            // The copy finishes (and cleans up) even if the screen goes away meanwhile.
-            val result = withContext(NonCancellable + Dispatchers.IO) {
-                context.contentResolver.finishSave(path, uri)
-            }
+        // Outlives the screen, so the copy finishes, cleans up and reports even
+        // if the screen is recreated meanwhile.
+        fileWorkScope.launch {
+            val result = withContext(Dispatchers.IO) { context.contentResolver.finishSave(path, uri) }
             isBusy = false
             currentOnResult(result)
         }

@@ -18,6 +18,10 @@ import com.sothengski.myloggiz.core.domain.Result
  * [mimeType] is used on Android; iOS derives the type from the name's extension.
  * A `launch()` while a save is in progress is ignored. On Android the bytes are
  * staged in the app's cache, so a save survives the process being restored.
+ *
+ * [onResult] may run after the composable has left composition (for example when
+ * the screen is recreated while a file is read), so it should only forward the
+ * result, typically as an action to the screen's ViewModel.
  */
 @Composable
 expect fun rememberFileSaver(

@@ -3,7 +3,6 @@ package com.sothengski.myloggiz.core.files
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.uikit.LocalUIViewController
 import com.sothengski.myloggiz.core.domain.Result
@@ -36,12 +35,11 @@ actual fun rememberFilePicker(
     val viewController = LocalUIViewController.current
     val currentOnResult by rememberUpdatedState(onResult)
     val currentMaxBytes by rememberUpdatedState(maxBytes)
-    val scope = rememberCoroutineScope()
 
     val delegate = remember {
         DocumentPickerDelegate(
             onPicked = { url ->
-                scope.launch {
+                fileWorkScope.launch {
                     val result = withContext(Dispatchers.IO) { readPickedFile(url, currentMaxBytes) }
                     currentOnResult(result)
                 }
