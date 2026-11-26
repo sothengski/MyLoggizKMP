@@ -167,7 +167,7 @@ A unit of work is done only when **all** of these hold:
      -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
      CODE_SIGNING_ALLOWED=NO build -quiet
    ```
-   `ARCHS=arm64` is required: Gradle only configures `iosArm64` and `iosSimulatorArm64`, so the default x86_64 slice fails.
+   Gradle only configures `iosArm64` and `iosSimulatorArm64`, so `iosApp/Configuration/Config.xcconfig` excludes `x86_64` for the simulator (`EXCLUDED_ARCHS[sdk=iphonesimulator*]`). Without it, Xcode's generic simulator destination fails with `Unknown iOS simulator arch: 'x86_64'`. `ARCHS=arm64` stays in the command as a belt-and-braces check.
 6. **Local unit tests pass on both platforms:** new or changed logic has unit tests per `kmp-unit-testing`, and these are green for every module:
    ```
    ./gradlew testAndroidHostTest iosSimulatorArm64Test

@@ -6,3 +6,6 @@ PRODUCT_BUNDLE_IDENTIFIER=com.sothengski.myloggiz$(TEAM_ID)
 
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0
+// The shared Kotlin framework is only built for iosArm64 and iosSimulatorArm64
+// (no x86_64 simulator target), so never ask Gradle for an x86_64 slice.
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64
