@@ -21,6 +21,8 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.compose.gradlePlugin)
+    compileOnly(libs.ksp.gradlePlugin)
+    compileOnly(libs.androidx.room.gradlePlugin)
 }
 
 tasks {
@@ -55,6 +57,10 @@ gradlePlugin {
         register("cmpApplication") {
             id = "com.sothengski.myloggiz.convention.cmp.application"
             implementationClass = "CmpApplicationConventionPlugin"
+        }
+        register("room") {
+            id = "com.sothengski.myloggiz.convention.room"
+            implementationClass = "RoomConventionPlugin"
         }
     }
 }
