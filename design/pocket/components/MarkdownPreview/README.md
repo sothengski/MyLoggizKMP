@@ -14,7 +14,7 @@ How a note's Markdown renders in Preview mode.
 | indented `- [ ]` under an item | nested ChecklistItem rows | rows start where the item's text starts; under a checklist row they indent 22dp; `s-2` above |
 | indented fence under an item | nested code block | the same panel, starting where the item's text starts (22dp in under a checklist row); `s-2` above |
 | `- [ ]` | ChecklistItem rows | |
-| `> ` | quote panel | `c-pinSage`, `r-lg` |
+| `> ` | quote panel | `c-pinSage`, `r-lg`; a quote can hold lists, checklists and code, laid out as in the note, `s-2` apart |
 | `` `code` `` / fenced | inline chip / block with language label | `code` (JetBrains Mono 13/20) on `c-surfaceContainerHigh` |
 | `[text](url)` | link | `c-primary`, 1.5dp underline; pressed = `c-primaryContainer` |
 

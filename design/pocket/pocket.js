@@ -188,8 +188,10 @@ function inline(raw) {
   s = s.replace(/\u0000(\d+)\u0000/g, (m, i) => `<code>${codes[i]}</code>`);
   return s;
 }
-function md(body) {
-  const L = body.split('\n'); let out = '', i = 0, m;
+/* o.quote: the body of a quote, whose line breaks are kept; o.base: the line the body starts on
+   in the note, so checklist rows inside a quote still rewrite the right line. */
+function md(body, o = {}) {
+  const L = body.split('\n'), base = o.base || 0; let out = '', i = 0, m;
   while (i < L.length) {
     const l = L[i];
     if (/^```/.test(l)) {
@@ -201,15 +203,16 @@ function md(body) {
     }
     if (/^\s*$/.test(l)) { i++; continue; }
     if ((m = l.match(/^(#{1,3})\s+(.*)$/))) { const t = m[1].length + 1; out += `<h${t}>${inline(m[2])}</h${t}>`; i++; continue; }
-    if (/^([-*]|\d+\.) /.test(l)) { const [html, next] = list(L, i); out += html; i = next; continue; }
+    if (/^([-*]|\d+\.) /.test(l)) { const [html, next] = list(L, i, base); out += html; i = next; continue; }
     if (/^>/.test(l)) {
-      const buf = [];
-      while (i < L.length && /^>/.test(L[i])) buf.push(inline(L[i++].replace(/^> ?/, '')));
-      out += `<blockquote><p>${buf.join('<br>')}</p></blockquote>`; continue;
+      // A quote holds Markdown of its own (paragraphs, lists, checklists, code); quotes inside it share its panel.
+      const buf = [], first = i;
+      while (i < L.length && /^>/.test(L[i])) buf.push(L[i++].replace(/^(?:> ?)+/, ''));
+      out += `<blockquote>${md(buf.join('\n'), { quote: true, base: base + first })}</blockquote>`; continue;
     }
     const buf = [];
     while (i < L.length && !/^\s*$/.test(L[i]) && !/^(```|#{1,3}\s|[-*] |\d+\. |>)/.test(L[i])) buf.push(inline(L[i++]));
-    out += `<p>${buf.join(' ')}</p>`;
+    out += `<p>${buf.join(o.quote ? '<br>' : ' ')}</p>`;
   }
   return out;
 }
@@ -223,7 +226,7 @@ function md(body) {
 const LIST_ITEM = /^(\s*)([-*]|\d+\.) (?:\[([ xX])\] )?(.*)$/;
 const FENCE = /^(\s*)```(.*)$/;
 const listKind = m => m[3] !== undefined ? 'tasks' : /\d/.test(m[2]) ? 'ol' : 'ul';
-function list(L, i) {
+function list(L, i, base = 0) {
   const first = L[i].match(LIST_ITEM), indent = first[1].length, kind = listKind(first);
   let html = '';
   const intoLastItem = inner => { html = html.replace(/<\/li>$/, inner + '</li>'); };
@@ -246,9 +249,9 @@ function list(L, i) {
     }
     const m = l.match(LIST_ITEM);
     if (!m || m[1].length < indent) break;
-    if (m[1].length > indent) { const [sub, next] = list(L, i); intoLastItem(sub); i = next; continue; }
+    if (m[1].length > indent) { const [sub, next] = list(L, i, base); intoLastItem(sub); i = next; continue; }
     if (listKind(m) !== kind) break;
-    html += kind === 'tasks' ? `<li>${ui.task(inline(m[4]), m[3] !== ' ', { line: i })}</li>` : `<li>${inline(m[4])}</li>`;
+    html += kind === 'tasks' ? `<li>${ui.task(inline(m[4]), m[3] !== ' ', { line: base + i })}</li>` : `<li>${inline(m[4])}</li>`;
     i++;
   }
   const open = kind === 'tasks' ? '<ul class="tasks">' : `<${kind}>`;
@@ -421,6 +424,10 @@ Reading list:
      \`\`\`bash
      git tag v2.4 && git push --tags
      \`\`\`
+
+> Before you tag, in a quote:
+> - [ ] Read the changelog once more
+> - [ ] Check the version number
 
 ## After the launch
 - Support
@@ -603,7 +610,7 @@ class Phone {
       case 'check': {
         if (!n) break;
         const L = n.body.split('\n'), i = +t.dataset.line;
-        L[i] = L[i].replace(/^(\s*(?:[-*]|\d+\.) )\[([ xX])\]/, (all, pre, box) => pre + (box === ' ' ? '[x]' : '[ ]'));
+        L[i] = L[i].replace(/^((?:\s*>)*\s*(?:[-*]|\d+\.) )\[([ xX])\]/, (all, pre, box) => pre + (box === ' ' ? '[x]' : '[ ]'));
         n.body = L.join('\n'); n.edited = Date.now();
         this.scrollTop = this.host.querySelector('.pk-scroll').scrollTop; this.render(); break;
       }
@@ -632,7 +639,9 @@ class Phone {
     const lineStart = v.lastIndexOf('\n', s - 1) + 1;
     const prefix = { h: '## ', ul: '- ', task: '- [ ] ', quote: '> ' }[k];
     let nv, ns, ne;
-    if (prefix) { nv = v.slice(0, lineStart) + prefix + v.slice(lineStart); ns = s + prefix.length; ne = e + prefix.length; }
+    // Line syntax goes after the line's indentation, so a nested item stays nested.
+    const at = lineStart + v.slice(lineStart).match(/^[ \t]*/)[0].length;
+    if (prefix) { nv = v.slice(0, at) + prefix + v.slice(at); ns = Math.max(s, at) + prefix.length; ne = Math.max(e, at) + prefix.length; }
     else if (k === 'b' || k === 'i') {
       const w = k === 'b' ? '**' : '*', inner = sel || (k === 'b' ? 'bold' : 'italic');
       nv = v.slice(0, s) + w + inner + w + v.slice(e); ns = s + w.length; ne = ns + inner.length;
