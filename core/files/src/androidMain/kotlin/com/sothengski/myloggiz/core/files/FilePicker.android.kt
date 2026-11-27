@@ -14,7 +14,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.sothengski.myloggiz.core.domain.Result
-import com.sothengski.myloggiz.core.domain.map
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -24,7 +23,7 @@ import kotlinx.coroutines.withContext
 actual fun rememberFilePicker(
     filter: FileFilter,
     maxBytes: Long,
-    onResult: (Result<PickedFile?, FileError>) -> Unit,
+    onResult: (Result<PickedFile?, PickError>) -> Unit,
 ): FilePickerLauncher {
     val contentResolver = LocalContext.current.applicationContext.contentResolver
     val currentOnResult by rememberUpdatedState(onResult)
@@ -60,28 +59,29 @@ actual fun rememberFilePicker(
                 } catch (e: Exception) {
                     // No app on the device handles opening documents.
                     isOpen = false
-                    currentOnResult(Result.Error(FileError.READ_FAILED))
+                    currentOnResult(Result.Error(PickError(FileError.READ_FAILED, name = null)))
                 }
             }
         }
     }
 }
 
-private fun ContentResolver.readPickedFile(uri: Uri, maxBytes: Long): Result<PickedFile, FileError> {
+private fun ContentResolver.readPickedFile(uri: Uri, maxBytes: Long): Result<PickedFile, PickError> {
+    var name: String? = null
     return try {
         val info = queryOpenableInfo(uri)
-        val name = info.displayName ?: nameFromPathSegment(uri.lastPathSegment)
-        if (info.size != null && info.size > maxBytes) return Result.Error(FileError.TOO_LARGE)
+        val displayName = info.displayName ?: nameFromPathSegment(uri.lastPathSegment)
+        name = displayName
+        if (info.size != null && info.size > maxBytes) return Result.Error(PickError(FileError.TOO_LARGE, displayName))
 
-        val stream = openInputStream(uri) ?: return Result.Error(FileError.READ_FAILED)
+        val stream = openInputStream(uri) ?: return Result.Error(PickError(FileError.READ_FAILED, displayName))
         stream.use { input ->
             readLimited(maxBytes, sizeHint = info.size) { buffer, offset, length -> input.read(buffer, offset, length) }
-        }
-            .map { PickedFile(name, it) }
+        }.toPicked(displayName)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Result.Error(FileError.READ_FAILED)
+        Result.Error(PickError(FileError.READ_FAILED, name))
     }
 }
 

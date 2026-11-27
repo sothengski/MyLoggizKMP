@@ -6,7 +6,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.uikit.LocalUIViewController
 import com.sothengski.myloggiz.core.domain.Result
-import com.sothengski.myloggiz.core.domain.map
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
@@ -30,7 +29,7 @@ import platform.UniformTypeIdentifiers.UTTypeData
 actual fun rememberFilePicker(
     filter: FileFilter,
     maxBytes: Long,
-    onResult: (Result<PickedFile?, FileError>) -> Unit,
+    onResult: (Result<PickedFile?, PickError>) -> Unit,
 ): FilePickerLauncher {
     val viewController = LocalUIViewController.current
     val currentOnResult by rememberUpdatedState(onResult)
@@ -72,13 +71,13 @@ private fun FileFilter.contentTypes(): List<UTType> {
 
 /** Reads the picker's copy of the file, then deletes that copy. */
 @OptIn(ExperimentalForeignApi::class)
-private fun readPickedFile(url: NSURL, maxBytes: Long): Result<PickedFile, FileError> {
+private fun readPickedFile(url: NSURL, maxBytes: Long): Result<PickedFile, PickError> {
+    val name = url.lastPathComponent ?: ""
     return try {
-        val name = url.lastPathComponent ?: ""
         val size = url.path
             ?.let { NSFileManager.defaultManager.attributesOfItemAtPath(it, error = null) }
             ?.get(NSFileSize) as? NSNumber
-        if (size != null && size.longLongValue > maxBytes) return Result.Error(FileError.TOO_LARGE)
+        if (size != null && size.longLongValue > maxBytes) return Result.Error(PickError(FileError.TOO_LARGE, name))
 
         val stream = NSInputStream(uRL = url)
         stream.open()
@@ -93,14 +92,14 @@ private fun readPickedFile(url: NSURL, maxBytes: Long): Result<PickedFile, FileE
                     count == 0L -> -1 // end of stream
                     else -> error("Reading the file failed")
                 }
-            }.map { PickedFile(name, it) }
+            }.toPicked(name)
         } finally {
             stream.close()
         }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Result.Error(FileError.READ_FAILED)
+        Result.Error(PickError(FileError.READ_FAILED, name))
     } finally {
         NSFileManager.defaultManager.removeItemAtURL(url, error = null)
     }

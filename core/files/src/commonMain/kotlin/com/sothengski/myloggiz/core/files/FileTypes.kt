@@ -33,6 +33,17 @@ enum class FileError : Error {
     WRITE_FAILED,
 }
 
+/**
+ * Why picking a file failed: [reason] is [FileError.TOO_LARGE] or
+ * [FileError.READ_FAILED]. [name] is the file's display name (with extension)
+ * when the platform reported one before failing, so callers can name the file
+ * in their message; it is `null` when no file was chosen (no app could open one).
+ */
+data class PickError(
+    val reason: FileError,
+    val name: String?,
+) : Error
+
 /** Opens the system picker for one file. */
 interface FilePickerLauncher {
     fun launch()

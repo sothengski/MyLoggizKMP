@@ -10,9 +10,10 @@ import com.sothengski.myloggiz.core.domain.Result
  * [onResult] is called on the main thread with:
  * - `Success(PickedFile)` with the file's display name and bytes;
  * - `Success(null)` when the user cancels;
- * - `Error(TOO_LARGE)` when the file is larger than [maxBytes] (checked before
- *   the file is read into memory where the platform reports a size);
- * - `Error(READ_FAILED)` when the file can't be opened or read.
+ * - `Error(PickError(TOO_LARGE, name))` when the file is larger than [maxBytes]
+ *   (checked before the file is read into memory where the platform reports a size);
+ * - `Error(PickError(READ_FAILED, name))` when the file can't be opened or read
+ *   (`name` is `null` when the picker itself couldn't open).
  *
  * A `launch()` while the picker is already open is ignored. On Android the
  * result still arrives after the activity is recreated or the process restored.
@@ -25,5 +26,5 @@ import com.sothengski.myloggiz.core.domain.Result
 expect fun rememberFilePicker(
     filter: FileFilter,
     maxBytes: Long,
-    onResult: (Result<PickedFile?, FileError>) -> Unit,
+    onResult: (Result<PickedFile?, PickError>) -> Unit,
 ): FilePickerLauncher

@@ -62,3 +62,9 @@ internal fun readLimited(
         Result.Error(FileError.READ_FAILED)
     }
 }
+
+/** Wraps the bytes [readLimited] returned as a [PickedFile], or its error as a [PickError] naming [name]. */
+internal fun Result<ByteArray, FileError>.toPicked(name: String): Result<PickedFile, PickError> = when (this) {
+    is Result.Success -> Result.Success(PickedFile(name, data))
+    is Result.Error -> Result.Error(PickError(error, name))
+}
