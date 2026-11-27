@@ -39,9 +39,10 @@ import com.sothengski.myloggiz.core.designsystem.theme.pocketFocusRing
  * A tappable Markdown checklist row (`- [ ]` / `- [x]`) in Preview.
  * 48dp min height, `c-surface`, `r-md`, a 22dp round box (2dp `c-outline`
  * ring; checked fills `c-primary` with a check). Checked text turns
- * `c-onSurfaceVariant` with a strikethrough. Long text wraps; the box stays
- * aligned to the first line. Tapping calls [onCheckedChange]; rewriting the
- * Markdown and saving is the caller's job.
+ * `c-onSurfaceVariant` with a strikethrough. Long text wraps onto as many
+ * lines as it needs and the box stays vertically centred on the whole text.
+ * Tapping calls [onCheckedChange]; rewriting the Markdown and saving is the
+ * caller's job.
  */
 @Composable
 fun ChecklistItem(
@@ -69,9 +70,9 @@ fun ChecklistItem(
                 .heightIn(min = PocketSizes.touchTarget)
                 .padding(horizontal = RowHorizontalPadding, vertical = RowVerticalPadding),
             horizontalArrangement = Arrangement.spacedBy(PocketSpacing.s3),
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            CheckBox(checked = checked, modifier = Modifier.padding(top = BoxTopOffset))
+            CheckBox(checked = checked)
             Text(
                 text = text,
                 modifier = Modifier.weight(1f),
@@ -125,9 +126,6 @@ private val BoxRingWidth = 2.dp
 private val RowHorizontalPadding = 14.dp
 private val RowVerticalPadding = 10.dp
 
-/** Centres the 22dp box on the first 27sp `bodyLarge` line. */
-private val BoxTopOffset = 2.5.dp
-
 @Composable
 private fun ChecklistStates() {
     Column(verticalArrangement = Arrangement.spacedBy(PocketSpacing.s2)) {
@@ -147,10 +145,15 @@ private fun ChecklistStates() {
             checked = true,
             onCheckedChange = {},
         )
+        ChecklistItem(
+            "Build the iOS app from Xcode, install it on a real phone and walk through every screen once before tagging the release",
+            checked = false,
+            onCheckedChange = {},
+        )
     }
 }
 
-@Preview(name = "Unchecked, checked, long", widthDp = 360)
+@Preview(name = "Unchecked, checked, two and three lines", widthDp = 360)
 @Composable
 private fun ChecklistItemPreview() = PocketPreview { ChecklistStates() }
 
