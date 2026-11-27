@@ -74,4 +74,35 @@
     <string name="action_import">Import a .md file</string>
     <string name="action_back_to_notes">Back to notes</string>
     <string name="action_more">More actions</string>
+
+    <!-- Edit times (NoteCard, PinnedTile, NoteMeta) -->
+    <string name="time_just_now">Just now</string>
+    <string name="time_minutes_ago">%1$d min ago</string>
+    <string name="time_hours_ago">%1$d h ago</string>
+    <string name="time_yesterday">Yesterday</string>
+    <!-- Month and day, e.g. "Nov 2" -->
+    <string name="time_date">%1$s %2$d</string>
+    <string name="edited_just_now">Edited just now</string>
+    <string name="edited_yesterday">Edited yesterday</string>
+    <string name="edited_on_weekday">Edited on %1$s</string>
+    <string name="edited_ago">Edited %1$s</string>
+    <string name="weekday_monday">Monday</string>
+    <string name="weekday_tuesday">Tuesday</string>
+    <string name="weekday_wednesday">Wednesday</string>
+    <string name="weekday_thursday">Thursday</string>
+    <string name="weekday_friday">Friday</string>
+    <string name="weekday_saturday">Saturday</string>
+    <string name="weekday_sunday">Sunday</string>
+    <string name="month_jan">Jan</string>
+    <string name="month_feb">Feb</string>
+    <string name="month_mar">Mar</string>
+    <string name="month_apr">Apr</string>
+    <string name="month_may">May</string>
+    <string name="month_jun">Jun</string>
+    <string name="month_jul">Jul</string>
+    <string name="month_aug">Aug</string>
+    <string name="month_sep">Sep</string>
+    <string name="month_oct">Oct</string>
+    <string name="month_nov">Nov</string>
+    <string name="month_dec">Dec</string>
 </resources>
