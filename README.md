@@ -12,6 +12,76 @@ Write notes in Markdown, read them formatted, and find any note fast through sea
 
 ---
 
+## Screenshots
+
+### Android
+
+<table>
+  <tr>
+    <th>Notes list</th><th>Edit</th><th>Preview</th><th>Search</th><th>Delete</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/android/light/notes-list.png" alt="Android notes list, light theme" width="160"></td>
+    <td><img src="docs/screenshots/android/light/note-edit.png" alt="Android note in edit mode with the formatting toolbar, light theme" width="160"></td>
+    <td><img src="docs/screenshots/android/light/note-preview.png" alt="Android note in preview mode with a checklist, light theme" width="160"></td>
+    <td><img src="docs/screenshots/android/light/search.png" alt="Android search results with highlighted matches, light theme" width="160"></td>
+    <td><img src="docs/screenshots/android/light/delete-dialog.png" alt="Android delete confirmation dialog, light theme" width="160"></td>
+  </tr>
+</table>
+
+<details>
+<summary>Dark theme</summary>
+
+<table>
+  <tr>
+    <th>Notes list</th><th>Edit</th><th>Preview</th><th>Search</th><th>Delete</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/android/dark/notes-list.png" alt="Android notes list, dark theme" width="160"></td>
+    <td><img src="docs/screenshots/android/dark/note-edit.png" alt="Android note in edit mode with the formatting toolbar, dark theme" width="160"></td>
+    <td><img src="docs/screenshots/android/dark/note-preview.png" alt="Android note in preview mode with a checklist, dark theme" width="160"></td>
+    <td><img src="docs/screenshots/android/dark/search.png" alt="Android search results with highlighted matches, dark theme" width="160"></td>
+    <td><img src="docs/screenshots/android/dark/delete-dialog.png" alt="Android delete confirmation dialog, dark theme" width="160"></td>
+  </tr>
+</table>
+
+</details>
+
+### iOS
+
+<table>
+  <tr>
+    <th>Notes list</th><th>Edit</th><th>Preview</th><th>Search</th><th>Delete</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/ios/light/notes-list.png" alt="iOS notes list with pinned tiles, light theme" width="160"></td>
+    <td><img src="docs/screenshots/ios/light/note-edit.png" alt="iOS note in edit mode with the formatting toolbar, light theme" width="160"></td>
+    <td><img src="docs/screenshots/ios/light/note-preview.png" alt="iOS note in preview mode with a checklist, light theme" width="160"></td>
+    <td><img src="docs/screenshots/ios/light/search.png" alt="iOS search results with a highlighted title match, light theme" width="160"></td>
+    <td><img src="docs/screenshots/ios/light/delete-dialog.png" alt="iOS delete confirmation dialog, light theme" width="160"></td>
+  </tr>
+</table>
+
+<details>
+<summary>Dark theme</summary>
+
+<table>
+  <tr>
+    <th>Notes list</th><th>Edit</th><th>Preview</th><th>Search</th><th>Delete</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/ios/dark/notes-list.png" alt="iOS notes list with pinned tiles, dark theme" width="160"></td>
+    <td><img src="docs/screenshots/ios/dark/note-edit.png" alt="iOS note in edit mode with the formatting toolbar, dark theme" width="160"></td>
+    <td><img src="docs/screenshots/ios/dark/note-preview.png" alt="iOS note in preview mode with a checklist, dark theme" width="160"></td>
+    <td><img src="docs/screenshots/ios/dark/search.png" alt="iOS search results with a highlighted title match, dark theme" width="160"></td>
+    <td><img src="docs/screenshots/ios/dark/delete-dialog.png" alt="iOS delete confirmation dialog, dark theme" width="160"></td>
+  </tr>
+</table>
+
+</details>
+
+---
+
 ## Features
 
 | Area | What it does |
@@ -85,6 +155,16 @@ All UI comes from the **MyLoggiz Pocket** design system in [`design/pocket/`](de
 - `design/pocket/components/<Name>/` — one folder per component with its anatomy, states and rules.
 - [`design/pocket/index.html`](design/pocket/index.html) — open in a browser for the design-system docs and clickable prototypes of every screen (Notes list, Note, Search).
 - [`design/brand/`](design/brand/) — logo and app icon.
+
+<table>
+  <tr>
+    <th>Design-system docs</th><th>Clickable screen prototypes</th>
+  </tr>
+  <tr>
+    <td><a href="design/pocket/index.html"><img src="docs/screenshots/design-system.png" alt="MyLoggiz Pocket design-system docs: overview and principles" width="420"></a></td>
+    <td><a href="design/pocket/notes-list.html"><img src="docs/screenshots/design-prototype.png" alt="Notes list prototypes in the design docs" width="420"></a></td>
+  </tr>
+</table>
 
 ---
 
