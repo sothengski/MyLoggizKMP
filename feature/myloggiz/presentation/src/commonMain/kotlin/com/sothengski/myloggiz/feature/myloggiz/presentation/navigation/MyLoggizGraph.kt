@@ -1,5 +1,6 @@
 package com.sothengski.myloggiz.feature.myloggiz.presentation.navigation
 
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -8,6 +9,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.sothengski.myloggiz.core.designsystem.components.rememberSharedSearchField
 import com.sothengski.myloggiz.feature.myloggiz.presentation.list.NotesListRoot
 import com.sothengski.myloggiz.feature.myloggiz.presentation.note.NoteRoot
 
@@ -16,11 +18,13 @@ private const val NOTE_DELETED_KEY = "note_deleted"
 
 /**
  * The notes list and the note screen. [onSearchClick] leads to the search
- * feature, which the app module wires up.
+ * feature, which the app module wires up; [sharedTransitionScope] lets the
+ * list's search entry morph into the search screen's field.
  */
 fun NavGraphBuilder.myLoggizGraph(
     navController: NavController,
     onSearchClick: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
 ) {
     composable<NotesListRoute> { entry ->
         val noteDeleted by entry.savedStateHandle.getStateFlow(NOTE_DELETED_KEY, false).collectAsStateWithLifecycle()
@@ -34,6 +38,7 @@ fun NavGraphBuilder.myLoggizGraph(
             onSearchClick = onSearchClick,
             noteDeleted = noteDeleted,
             onNoteDeletedShown = { entry.savedStateHandle[NOTE_DELETED_KEY] = false },
+            searchFieldModifier = rememberSharedSearchField(sharedTransitionScope, this),
         )
     }
     composable<NoteRoute> { entry ->

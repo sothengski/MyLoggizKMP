@@ -62,7 +62,8 @@ import org.koin.compose.viewmodel.koinViewModel
 /**
  * The home screen. [noteDeleted] is true when the user just deleted a note on
  * the note screen; the list then says "Note deleted" and calls
- * [onNoteDeletedShown] so the message shows once.
+ * [onNoteDeletedShown] so the message shows once. [searchFieldModifier] goes
+ * on the search entry so it can morph into the search screen's field.
  */
 @Composable
 fun NotesListRoot(
@@ -70,6 +71,7 @@ fun NotesListRoot(
     onSearchClick: () -> Unit,
     noteDeleted: Boolean,
     onNoteDeletedShown: () -> Unit,
+    searchFieldModifier: Modifier = Modifier,
     viewModel: NotesListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -103,6 +105,7 @@ fun NotesListRoot(
         onNoteClick = { onOpenNote(it, false) },
         onSearchClick = onSearchClick,
         onImportClick = picker::launch,
+        searchFieldModifier = searchFieldModifier,
     )
 }
 
@@ -114,6 +117,7 @@ fun NotesListScreen(
     onNoteClick: (Long) -> Unit,
     onSearchClick: () -> Unit,
     onImportClick: () -> Unit,
+    searchFieldModifier: Modifier = Modifier,
 ) {
     Box(
         Modifier
@@ -123,7 +127,11 @@ fun NotesListScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
         Column(Modifier.fillMaxSize()) {
-            NotesListTopBar(onSearchClick = onSearchClick, onImportClick = onImportClick)
+            NotesListTopBar(
+                onSearchClick = onSearchClick,
+                onImportClick = onImportClick,
+                searchFieldModifier = searchFieldModifier,
+            )
             when {
                 state.isLoading -> Unit
                 state.isEmpty -> EmptyState(EmptyStateKind.NoNotes)
@@ -290,3 +298,7 @@ private fun InUseLargeFontPreview() = ListPreview(InUse, fontScale = LargeFontSc
 @Preview(name = "No notes, dark", widthDp = 393, heightDp = 852)
 @Composable
 private fun NoNotesDarkPreview() = ListPreview(NotesListState(isLoading = false), darkTheme = true)
+
+@Preview(name = "In use, landscape", widthDp = 852, heightDp = 393)
+@Composable
+private fun InUseLandscapePreview() = ListPreview(InUse)

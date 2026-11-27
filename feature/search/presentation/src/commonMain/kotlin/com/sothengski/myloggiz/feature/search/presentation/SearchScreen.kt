@@ -54,11 +54,15 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Instant
 
-/** The search screen. [onOpenNote] opens a result; [onBack] returns to the notes list. */
+/**
+ * The search screen. [onOpenNote] opens a result; [onBack] returns to the notes
+ * list. [searchFieldModifier] goes on the field so the list's entry can morph into it.
+ */
 @Composable
 fun SearchRoot(
     onOpenNote: (noteId: Long) -> Unit,
     onBack: () -> Unit,
+    searchFieldModifier: Modifier = Modifier,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -79,6 +83,7 @@ fun SearchRoot(
         onAction = viewModel::onAction,
         onResultClick = onOpenNote,
         onBackClick = onBack,
+        searchFieldModifier = searchFieldModifier,
     )
 }
 
@@ -89,6 +94,7 @@ fun SearchScreen(
     onAction: (SearchAction) -> Unit,
     onResultClick: (Long) -> Unit,
     onBackClick: () -> Unit,
+    searchFieldModifier: Modifier = Modifier,
 ) {
     val fieldFocus = remember { FocusRequester() }
     LaunchedEffect(state.focusFieldRequested) {
@@ -111,6 +117,7 @@ fun SearchScreen(
                 onQueryChange = { onAction(SearchAction.OnQueryChange(it)) },
                 onBackClick = onBackClick,
                 focusRequester = fieldFocus,
+                fieldModifier = searchFieldModifier,
             )
             when (val results = state.results) {
                 SearchResultsUi.Start -> EmptyState(EmptyStateKind.SearchStart)
