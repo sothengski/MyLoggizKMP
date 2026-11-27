@@ -70,7 +70,6 @@
 
     <!-- TopBars -->
     <string name="notes_title">Notes</string>
-    <string name="action_search">Search</string>
     <string name="action_import">Import a .md file</string>
     <string name="action_back_to_notes">Back to notes</string>
     <string name="action_more">More actions</string>

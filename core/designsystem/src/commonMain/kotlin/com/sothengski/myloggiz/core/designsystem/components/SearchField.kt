@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,48 +76,80 @@ fun SearchField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         interactionSource = interactionSource,
         decorationBox = { innerTextField ->
-            Row(
+            SearchPillLayout(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(PocketSizes.searchFieldHeight)
                     .background(scheme.surfaceContainerLowest, PocketShapes.full)
                     .then(
                         if (isFocused) Modifier.border(FocusedRingWidth, scheme.primary, PocketShapes.full) else Modifier,
-                    )
-                    .padding(start = FieldStartPadding, end = PocketSpacing.s1),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(PocketSpacing.s3),
-            ) {
-                PocketIcon(
-                    PocketIcons.Search,
-                    contentDescription = null,
-                    size = PocketSizes.iconControl,
-                    tint = scheme.onSurfaceVariant,
-                )
-                Box(modifier = Modifier.weight(1f)) {
-                    if (query.isEmpty()) {
-                        Text(text = placeholder, style = textStyle, color = scheme.onSurfaceVariant, maxLines = 1)
-                    }
+                    ),
+                text = {
+                    if (query.isEmpty()) SearchPlaceholder()
                     innerTextField()
-                }
-                if (query.isNotEmpty()) {
-                    IconButton(
-                        onClick = { onQueryChange("") },
-                        modifier = Modifier
-                            .padding(PocketSpacing.s1)
-                            .size(PocketSizes.smallControl),
-                        shape = PocketShapes.full,
-                        colors = IconButtonDefaults.iconButtonColors(contentColor = scheme.onSurfaceVariant),
-                    ) {
-                        PocketIcon(
-                            PocketIcons.Close,
-                            contentDescription = stringResource(Res.string.clear_search),
-                            size = PocketSizes.iconControl,
-                        )
+                },
+                trailing = if (query.isEmpty()) {
+                    null
+                } else {
+                    {
+                        IconButton(
+                            onClick = { onQueryChange("") },
+                            modifier = Modifier
+                                .padding(PocketSpacing.s1)
+                                .size(PocketSizes.smallControl),
+                            shape = PocketShapes.full,
+                            colors = IconButtonDefaults.iconButtonColors(contentColor = scheme.onSurfaceVariant),
+                        ) {
+                            PocketIcon(
+                                PocketIcons.Close,
+                                contentDescription = stringResource(Res.string.clear_search),
+                                size = PocketSizes.iconControl,
+                            )
+                        }
                     }
-                }
-            }
+                },
+            )
         },
+    )
+}
+
+/**
+ * The search pill's inside, shared by [SearchField] and [SearchFieldEntry] so
+ * the two line up exactly while one morphs into the other: 52dp tall, 18dp
+ * start, the 20dp search icon, then [text] filling the rest and an optional
+ * [trailing] control. [modifier] draws the pill itself.
+ */
+@Composable
+internal fun SearchPillLayout(
+    modifier: Modifier,
+    text: @Composable BoxScope.() -> Unit,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(PocketSizes.searchFieldHeight)
+            .padding(start = FieldStartPadding, end = PocketSpacing.s1),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PocketSpacing.s3),
+    ) {
+        PocketIcon(
+            PocketIcons.Search,
+            contentDescription = null,
+            size = PocketSizes.iconControl,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Box(modifier = Modifier.weight(1f), content = text)
+        trailing?.invoke()
+    }
+}
+
+/** "Search notes" in `bodyLarge`, `c-onSurfaceVariant`. */
+@Composable
+internal fun SearchPlaceholder() {
+    Text(
+        text = stringResource(Res.string.search_notes),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
     )
 }
 

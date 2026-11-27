@@ -32,7 +32,6 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
 import com.sothengski.myloggiz.core.designsystem.generated.resources.action_back_to_notes
 import com.sothengski.myloggiz.core.designsystem.generated.resources.action_import
 import com.sothengski.myloggiz.core.designsystem.generated.resources.action_more
-import com.sothengski.myloggiz.core.designsystem.generated.resources.action_search
 import com.sothengski.myloggiz.core.designsystem.generated.resources.notes_title
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
 import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
@@ -51,8 +50,11 @@ val PocketBarInsets: WindowInsets
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
 /**
- * Notes list bar: "Notes" in `displaySmall` with tonal Search and Import
- * buttons. The screen keeps it fixed while the list scrolls beneath it.
+ * Notes list bar: "Notes" in `displaySmall` with a tonal Import button, and
+ * below it the [SearchFieldEntry] filling the width (`s-4` sides, `s-2`
+ * above), which opens search. The screen keeps it fixed while the list
+ * scrolls beneath it. [searchFieldModifier] goes on the entry only, for the
+ * morph into the search screen's field ([rememberSharedSearchField]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,37 +62,40 @@ fun NotesListTopBar(
     onSearchClick: () -> Unit,
     onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
+    searchFieldModifier: Modifier = Modifier,
     windowInsets: WindowInsets = PocketBarInsets,
 ) {
-    TopAppBar(
-        title = {
-            Text(
-                text = stringResource(Res.string.notes_title),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.displaySmall,
-            )
-        },
-        modifier = modifier,
-        actions = {
-            Row(horizontalArrangement = Arrangement.spacedBy(PocketSpacing.s1)) {
-                PocketIconButton(
-                    icon = PocketIcons.Search,
-                    contentDescription = stringResource(Res.string.action_search),
-                    onClick = onSearchClick,
+    Column(modifier = modifier.fillMaxWidth()) {
+        TopAppBar(
+            title = {
+                Text(
+                    text = stringResource(Res.string.notes_title),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.displaySmall,
                 )
+            },
+            actions = {
                 PocketIconButton(
                     icon = PocketIcons.Import,
                     contentDescription = stringResource(Res.string.action_import),
                     onClick = onImportClick,
                 )
-            }
-            // M3 leaves 4dp at the end; Pocket's list bar has 12dp.
-            Spacer(Modifier.width(PocketSpacing.s2))
-        },
-        expandedHeight = ListBarHeight,
-        windowInsets = windowInsets,
-        colors = transparentBarColors(),
-    )
+                // M3 leaves 4dp at the end; Pocket's list bar has 12dp.
+                Spacer(Modifier.width(PocketSpacing.s2))
+            },
+            expandedHeight = ListBarHeight,
+            windowInsets = windowInsets,
+            colors = transparentBarColors(),
+        )
+        SearchFieldEntry(
+            onClick = onSearchClick,
+            modifier = Modifier
+                // Landscape: the entry stays clear of a cutout like the bar above it.
+                .windowInsetsPadding(windowInsets.only(WindowInsetsSides.Horizontal))
+                .padding(start = PocketSpacing.s4, top = PocketSpacing.s2, end = PocketSpacing.s4)
+                .then(searchFieldModifier),
+        )
+    }
 }
 
 /**
@@ -140,6 +145,8 @@ fun NoteTopBar(
 /**
  * Search bar: a standard Back button and the [SearchField] filling the rest.
  * Pass a [focusRequester] to focus the field when the screen opens.
+ * [fieldModifier] goes on the field only, for the morph from the notes list's
+ * entry ([rememberSharedSearchField]).
  */
 @Composable
 fun SearchTopBar(
@@ -148,6 +155,7 @@ fun SearchTopBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
+    fieldModifier: Modifier = Modifier,
     windowInsets: WindowInsets = PocketBarInsets,
 ) {
     Row(
@@ -172,7 +180,9 @@ fun SearchTopBar(
         SearchField(
             query = query,
             onQueryChange = onQueryChange,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .then(fieldModifier),
             focusRequester = focusRequester,
         )
     }
