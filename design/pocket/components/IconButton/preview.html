@@ -1,10 +1,12 @@
-<!-- @dsCard group="Actions" height=300 subtitle="Tonal, standard, small" -->
+<!-- @dsCard group="Actions" height=440 subtitle="Tonal, theme toggle, standard, small" -->
 <div id="root"></div>
 <script>
 const { ui, ic, doc, mk } = window.Pocket;
 doc.mount([
  doc.row('Tonal', doc.states(o => ui.iconBtn('import', 'Import a .md file', o))),
  doc.row('Standard', doc.states(o => ui.iconBtn('back_ios', 'Back to notes', { tonal: false, ...o }))),
+ doc.row('Theme toggle, light (switches to dark)', doc.states(o => ui.themeBtn(false, o))),
+ doc.row('Theme toggle, dark (switches to light)', doc.states(o => ui.themeBtn(true, o))),
  doc.row('Small (search clear)', doc.states(o => ui.iconBtn('close', 'Clear search', { tonal: false, cls: 'sm', ...o }))),
 ]);
 </script>
