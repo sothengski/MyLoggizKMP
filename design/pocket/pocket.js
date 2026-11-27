@@ -384,6 +384,7 @@ const DATASETS = {
   first: () => [mk('welcome', { edited: NOW }), mk('weekend', { pinned: false, edited: NOW - 1000 }), mk('snippets', { edited: NOW - 2000 })],
   inuse: () => IN_USE.map(k => mk(k)),
   unpinned: () => IN_USE.map(k => mk(k, { pinned: false })),
+  manyPinned: () => IN_USE.map(k => mk(k, ['q4', 'gifts', 'sourdough'].includes(k) ? { pinned: true } : {})),
   none: () => [],
   imported: () => [...IN_USE.map(k => mk(k)), mk('imported')],
   deleted: () => IN_USE.filter(k => k !== 'snippets').map(k => mk(k)),
