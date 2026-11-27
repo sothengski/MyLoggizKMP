@@ -9,28 +9,41 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.sothengski.myloggiz.core.designsystem.theme.MyLoggizTheme
 import com.sothengski.myloggiz.core.designsystem.theme.PocketMotion
+import com.sothengski.myloggiz.core.designsystem.theme.SystemUiTheme
+import com.sothengski.myloggiz.core.domain.settings.ThemePreference
+import com.sothengski.myloggiz.core.domain.settings.ThemeSettings
 import com.sothengski.myloggiz.feature.myloggiz.presentation.navigation.NoteRoute
 import com.sothengski.myloggiz.feature.myloggiz.presentation.navigation.NotesListRoute
 import com.sothengski.myloggiz.feature.myloggiz.presentation.navigation.myLoggizGraph
 import com.sothengski.myloggiz.feature.search.presentation.navigation.SearchRoute
 import com.sothengski.myloggiz.feature.search.presentation.navigation.searchGraph
+import org.koin.compose.koinInject
 
-/** Root of the shared UI: the Pocket theme (light or dark from the system) and the app's screens. */
+/**
+ * Root of the shared UI: the Pocket theme and the app's screens. The theme
+ * follows the system until the user picks one with the notes list's toggle.
+ */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun App() {
-    MyLoggizTheme {
+fun App(themeSettings: ThemeSettings = koinInject()) {
+    val themePreference by themeSettings.preference.collectAsStateWithLifecycle()
+    val darkTheme = themePreference.isDark(systemIsDark = isSystemInDarkTheme())
+    SystemUiTheme(darkTheme = darkTheme, followsSystem = themePreference == ThemePreference.SYSTEM)
+    MyLoggizTheme(darkTheme = darkTheme) {
         Box(
             Modifier
                 .fillMaxSize()

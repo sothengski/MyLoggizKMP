@@ -17,6 +17,8 @@ import com.sothengski.myloggiz.core.domain.note.Note
 import com.sothengski.myloggiz.core.domain.note.NoteLocalDataSource
 import com.sothengski.myloggiz.core.domain.onFailure
 import com.sothengski.myloggiz.core.domain.onSuccess
+import com.sothengski.myloggiz.core.domain.settings.ThemePreference
+import com.sothengski.myloggiz.core.domain.settings.ThemeSettings
 import com.sothengski.myloggiz.core.files.FileError
 import com.sothengski.myloggiz.core.files.PickError
 import com.sothengski.myloggiz.core.files.PickedFile
@@ -41,7 +43,8 @@ import kotlinx.datetime.TimeZone
 
 /**
  * Notes list: every note, pinned first, with previews stripped of Markdown
- * and times that refresh each minute; creating and importing notes.
+ * and times that refresh each minute; creating and importing notes; the
+ * theme toggle, which saves the user's choice in [themeSettings].
  * [defaultDispatcher] runs Markdown parsing and file decoding off the main thread.
  */
 class NotesListViewModel(
@@ -50,6 +53,7 @@ class NotesListViewModel(
     private val timeZone: TimeZone,
     ticker: TimeTicker,
     private val defaultDispatcher: CoroutineDispatcher,
+    private val themeSettings: ThemeSettings,
 ) : ViewModel() {
 
     private val _events = Channel<NotesListEvent>(Channel.BUFFERED)
@@ -63,17 +67,27 @@ class NotesListViewModel(
             if (result is Result.Error) _events.send(NotesListEvent.ShowMessage(result.error.toLoadErrorText(), isError = true))
         }
 
-    val state: StateFlow<NotesListState> = combine(parsedNotes, ticker.ticks().onStart { emit(Unit) }) { result, _ ->
+    val state: StateFlow<NotesListState> = combine(
+        parsedNotes,
+        ticker.ticks().onStart { emit(Unit) },
+        themeSettings.preference,
+    ) { result, _, theme ->
         when (result) {
-            is Result.Success -> result.data.toState()
-            is Result.Error -> NotesListState(isLoading = false)
+            is Result.Success -> result.data.toState().copy(themePreference = theme)
+            is Result.Error -> NotesListState(isLoading = false, themePreference = theme)
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), NotesListState())
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+        NotesListState(themePreference = themeSettings.preference.value),
+    )
 
     fun onAction(action: NotesListAction) {
         when (action) {
             NotesListAction.OnNewNoteClick -> createNote()
             is NotesListAction.OnImportPicked -> import(action.result)
+            is NotesListAction.OnThemeToggleClick ->
+                themeSettings.setPreference(ThemePreference.toggledFrom(action.isDarkNow))
         }
     }
 

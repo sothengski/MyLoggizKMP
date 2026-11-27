@@ -32,6 +32,8 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
 import com.sothengski.myloggiz.core.designsystem.generated.resources.action_back_to_notes
 import com.sothengski.myloggiz.core.designsystem.generated.resources.action_import
 import com.sothengski.myloggiz.core.designsystem.generated.resources.action_more
+import com.sothengski.myloggiz.core.designsystem.generated.resources.action_theme_dark
+import com.sothengski.myloggiz.core.designsystem.generated.resources.action_theme_light
 import com.sothengski.myloggiz.core.designsystem.generated.resources.notes_title
 import com.sothengski.myloggiz.core.designsystem.icons.PocketIcons
 import com.sothengski.myloggiz.core.designsystem.theme.LargeFontScale
@@ -50,17 +52,22 @@ val PocketBarInsets: WindowInsets
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
 /**
- * Notes list bar: "Notes" in `displaySmall` with a tonal Import button, and
- * below it the [SearchFieldEntry] filling the width (`s-4` sides, `s-2`
- * above), which opens search. The screen keeps it fixed while the list
- * scrolls beneath it. [searchFieldModifier] goes on the entry only, for the
- * morph into the search screen's field ([rememberSharedSearchField]).
+ * Notes list bar: "Notes" in `displaySmall` with two tonal buttons, Import
+ * then the theme toggle, and below it the [SearchFieldEntry] filling the
+ * width (`s-4` sides, `s-2` above), which opens search. The screen keeps it
+ * fixed while the list scrolls beneath it. [searchFieldModifier] goes on the
+ * entry only, for the morph into the search screen's field ([rememberSharedSearchField]).
+ *
+ * The toggle shows what a tap switches to: a moon while [isDarkTheme] is
+ * false, a sun while it is true.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotesListTopBar(
     onSearchClick: () -> Unit,
     onImportClick: () -> Unit,
+    isDarkTheme: Boolean,
+    onThemeToggleClick: () -> Unit,
     modifier: Modifier = Modifier,
     searchFieldModifier: Modifier = Modifier,
     windowInsets: WindowInsets = PocketBarInsets,
@@ -75,11 +82,20 @@ fun NotesListTopBar(
                 )
             },
             actions = {
-                PocketIconButton(
-                    icon = PocketIcons.Import,
-                    contentDescription = stringResource(Res.string.action_import),
-                    onClick = onImportClick,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(PocketSpacing.s1)) {
+                    PocketIconButton(
+                        icon = PocketIcons.Import,
+                        contentDescription = stringResource(Res.string.action_import),
+                        onClick = onImportClick,
+                    )
+                    PocketIconButton(
+                        icon = if (isDarkTheme) PocketIcons.Sun else PocketIcons.Moon,
+                        contentDescription = stringResource(
+                            if (isDarkTheme) Res.string.action_theme_light else Res.string.action_theme_dark,
+                        ),
+                        onClick = onThemeToggleClick,
+                    )
+                }
                 // M3 leaves 4dp at the end; Pocket's list bar has 12dp.
                 Spacer(Modifier.width(PocketSpacing.s2))
             },
@@ -201,11 +217,18 @@ private fun transparentBarColors() = TopAppBarDefaults.topAppBarColors(
     actionIconContentColor = MaterialTheme.colorScheme.onSurface,
 )
 
+/** [isDarkTheme] matches the preview's theme, as the app passes it. */
 @Composable
-private fun TopBarsSample() {
+private fun TopBarsSample(isDarkTheme: Boolean = false) {
     val noInsets = WindowInsets(0.dp)
     Column(verticalArrangement = Arrangement.spacedBy(PocketSpacing.s4)) {
-        NotesListTopBar(onSearchClick = {}, onImportClick = {}, windowInsets = noInsets)
+        NotesListTopBar(
+            onSearchClick = {},
+            onImportClick = {},
+            isDarkTheme = isDarkTheme,
+            onThemeToggleClick = {},
+            windowInsets = noInsets,
+        )
         NoteTopBar(mode = NoteMode.Preview, onModeChange = {}, onBackClick = {}, onMoreClick = {}, windowInsets = noInsets)
         NoteTopBar(mode = NoteMode.Edit, onModeChange = {}, onBackClick = {}, onMoreClick = {}, windowInsets = noInsets)
         SearchTopBar(query = "", onQueryChange = {}, onBackClick = {}, windowInsets = noInsets)
@@ -219,7 +242,7 @@ private fun TopBarsPreview() = PocketPreview { TopBarsSample() }
 
 @Preview(name = "Dark", widthDp = 393)
 @Composable
-private fun TopBarsDarkPreview() = PocketPreview(darkTheme = true) { TopBarsSample() }
+private fun TopBarsDarkPreview() = PocketPreview(darkTheme = true) { TopBarsSample(isDarkTheme = true) }
 
 @Preview(name = "Compact width", widthDp = 320)
 @Composable

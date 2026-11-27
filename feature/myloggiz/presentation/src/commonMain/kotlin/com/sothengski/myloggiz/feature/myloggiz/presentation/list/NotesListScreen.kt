@@ -1,6 +1,7 @@
 package com.sothengski.myloggiz.feature.myloggiz.presentation.list
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -100,6 +101,7 @@ fun NotesListRoot(
 
     NotesListScreen(
         state = state,
+        isDarkTheme = state.themePreference.isDark(systemIsDark = isSystemInDarkTheme()),
         snackbarHostState = snackbarHostState,
         onAction = viewModel::onAction,
         onNoteClick = { onOpenNote(it, false) },
@@ -109,9 +111,11 @@ fun NotesListRoot(
     )
 }
 
+/** [isDarkTheme] is how the app looks now, which the theme toggle switches away from. */
 @Composable
 fun NotesListScreen(
     state: NotesListState,
+    isDarkTheme: Boolean,
     snackbarHostState: SnackbarHostState,
     onAction: (NotesListAction) -> Unit,
     onNoteClick: (Long) -> Unit,
@@ -130,6 +134,8 @@ fun NotesListScreen(
             NotesListTopBar(
                 onSearchClick = onSearchClick,
                 onImportClick = onImportClick,
+                isDarkTheme = isDarkTheme,
+                onThemeToggleClick = { onAction(NotesListAction.OnThemeToggleClick(isDarkNow = isDarkTheme)) },
                 searchFieldModifier = searchFieldModifier,
             )
             when {
@@ -241,6 +247,7 @@ private fun ListPreview(state: NotesListState, darkTheme: Boolean = false, fontS
     ScreenPreview(darkTheme = darkTheme, fontScale = fontScale) {
         NotesListScreen(
             state = state,
+            isDarkTheme = darkTheme,
             snackbarHostState = remember { SnackbarHostState() },
             onAction = {},
             onNoteClick = {},

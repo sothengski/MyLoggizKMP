@@ -18,12 +18,14 @@ import com.sothengski.myloggiz.core.designsystem.generated.resources.untitled
 import com.sothengski.myloggiz.core.designsystem.generated.resources.untitled_file
 import com.sothengski.myloggiz.core.domain.DataError
 import com.sothengski.myloggiz.core.domain.Result
+import com.sothengski.myloggiz.core.domain.settings.ThemePreference
 import com.sothengski.myloggiz.core.files.FileError
 import com.sothengski.myloggiz.core.files.PickError
 import com.sothengski.myloggiz.core.files.PickedFile
 import com.sothengski.myloggiz.core.presentation.UiText
 import com.sothengski.myloggiz.feature.myloggiz.presentation.testing.FakeClock
 import com.sothengski.myloggiz.feature.myloggiz.presentation.testing.FakeNoteLocalDataSource
+import com.sothengski.myloggiz.feature.myloggiz.presentation.testing.FakeThemeSettings
 import com.sothengski.myloggiz.feature.myloggiz.presentation.testing.FakeTicker
 import com.sothengski.myloggiz.feature.myloggiz.presentation.testing.T0
 import com.sothengski.myloggiz.feature.myloggiz.presentation.testing.note
@@ -47,6 +49,7 @@ class NotesListViewModelTest {
     private val clock = FakeClock(T0)
     private val ticker = FakeTicker()
     private val notes = FakeNoteLocalDataSource()
+    private val theme = FakeThemeSettings()
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -54,7 +57,7 @@ class NotesListViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = NotesListViewModel(notes, clock, TimeZone.UTC, ticker, dispatcher)
+    private fun viewModel() = NotesListViewModel(notes, clock, TimeZone.UTC, ticker, dispatcher, theme)
 
     private fun picked(name: String, text: String) = Result.Success(PickedFile(name, text.encodeToByteArray()))
 
@@ -224,6 +227,41 @@ class NotesListViewModelTest {
         vm.events.test {
             vm.onAction(NotesListAction.OnImportPicked(picked("Ideas.md", "x")))
             assertThat(awaitItem()).isEqualTo(NotesListEvent.ShowMessage(UiText.Resource(Res.string.error_save_failed), isError = true))
+        }
+    }
+
+    @Test
+    fun `the theme toggle picks the opposite of how the app looks`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+
+        viewModel.onAction(NotesListAction.OnThemeToggleClick(isDarkNow = false))
+        viewModel.onAction(NotesListAction.OnThemeToggleClick(isDarkNow = true))
+
+        assertThat(theme.saved).containsExactly(ThemePreference.DARK, ThemePreference.LIGHT)
+    }
+
+    @Test
+    fun `the state carries the saved theme from the start and follows changes`() = runTest(dispatcher) {
+        theme.setPreference(ThemePreference.DARK)
+        val viewModel = viewModel()
+        assertThat(viewModel.state.value.themePreference).isEqualTo(ThemePreference.DARK)
+
+        viewModel.state.test {
+            assertThat(awaitItem().themePreference).isEqualTo(ThemePreference.DARK)
+            viewModel.onAction(NotesListAction.OnThemeToggleClick(isDarkNow = true))
+            assertThat(awaitItem().themePreference).isEqualTo(ThemePreference.LIGHT)
+        }
+    }
+
+    @Test
+    fun `the theme still shows when the notes cannot be read`() = runTest(dispatcher) {
+        theme.setPreference(ThemePreference.LIGHT)
+        notes.observeError.value = DataError.Local.UNKNOWN
+
+        viewModel().state.test {
+            val failed = awaitItem().let { if (it.isLoading) awaitItem() else it }
+            assertThat(failed.isLoading).isFalse()
+            assertThat(failed.themePreference).isEqualTo(ThemePreference.LIGHT)
         }
     }
 }

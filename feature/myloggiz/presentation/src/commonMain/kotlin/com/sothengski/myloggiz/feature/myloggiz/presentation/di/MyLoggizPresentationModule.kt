@@ -28,6 +28,7 @@ val myLoggizPresentationModule = module {
             timeZone = get(),
             ticker = get(),
             defaultDispatcher = get(DefaultDispatcher),
+            themeSettings = get(),
         )
     }
     viewModel { params ->

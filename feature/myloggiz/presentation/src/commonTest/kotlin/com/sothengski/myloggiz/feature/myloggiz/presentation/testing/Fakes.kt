@@ -5,12 +5,15 @@ import com.sothengski.myloggiz.core.domain.EmptyResult
 import com.sothengski.myloggiz.core.domain.Result
 import com.sothengski.myloggiz.core.domain.note.Note
 import com.sothengski.myloggiz.core.domain.note.NoteLocalDataSource
+import com.sothengski.myloggiz.core.domain.settings.ThemePreference
+import com.sothengski.myloggiz.core.domain.settings.ThemeSettings
 import com.sothengski.myloggiz.feature.myloggiz.domain.NoteSaveResult
 import com.sothengski.myloggiz.feature.myloggiz.domain.NoteWriter
 import com.sothengski.myloggiz.feature.myloggiz.presentation.time.TimeTicker
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -74,6 +77,18 @@ class FakeNoteWriter : NoteWriter {
     override suspend fun delete(noteId: Long): EmptyResult<DataError.Local> {
         deletes += noteId
         return deleteResult
+    }
+}
+
+/** The theme choice held in memory; [saved] records every choice made. */
+class FakeThemeSettings(initial: ThemePreference = ThemePreference.SYSTEM) : ThemeSettings {
+    private val flow = MutableStateFlow(initial)
+    val saved = mutableListOf<ThemePreference>()
+    override val preference: StateFlow<ThemePreference> = flow
+
+    override fun setPreference(preference: ThemePreference) {
+        saved += preference
+        flow.value = preference
     }
 }
 
