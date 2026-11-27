@@ -15,19 +15,35 @@ import org.jetbrains.compose.resources.stringResource
 sealed interface UiText {
     data class DynamicString(val value: String) : UiText
 
+    /**
+     * A string resource formatted with [args]. An argument that is itself a
+     * [UiText] is resolved first, so messages can embed other resources
+     * (for example "Imported “Untitled”").
+     */
     class Resource(
         val id: StringResource,
         val args: Array<Any> = emptyArray(),
-    ) : UiText
+    ) : UiText {
+        override fun equals(other: Any?): Boolean =
+            other is Resource && other.id == id && other.args.contentEquals(args)
+
+        override fun hashCode(): Int = 31 * id.hashCode() + args.contentHashCode()
+
+        override fun toString(): String = "Resource(${id.key}, ${args.contentToString()})"
+    }
 
     @Composable
     fun asString(): String = when (this) {
         is DynamicString -> value
-        is Resource -> stringResource(id, *args)
+        is Resource -> stringResource(id, *args.map { if (it is UiText) it.asString() else it }.toTypedArray())
     }
 
     suspend fun asStringAsync(): String = when (this) {
         is DynamicString -> value
-        is Resource -> getString(id, *args)
+        is Resource -> getString(id, *args.resolvedAsync())
     }
 }
+
+/** [args] with every [UiText] replaced by its resolved text; other values are kept. */
+internal suspend fun Array<Any>.resolvedAsync(): Array<Any> =
+    map { if (it is UiText) it.asStringAsync() else it }.toTypedArray()

@@ -30,4 +30,10 @@ class UiTextTest {
         assertThat(UiText.DynamicString("Ideas")).isEqualTo(UiText.DynamicString("Ideas"))
         assertThat(UiText.DynamicString("Ideas")).isNotEqualTo(UiText.DynamicString("ideas"))
     }
+
+    @Test
+    fun `ui text arguments are resolved and other arguments are kept as they are`() = runTest {
+        val args: Array<Any> = arrayOf(UiText.DynamicString("Ideas.md"), 3, "plain")
+        assertThat(args.resolvedAsync().toList()).isEqualTo(listOf<Any>("Ideas.md", 3, "plain"))
+    }
 }
