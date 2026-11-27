@@ -1,10 +1,14 @@
 package com.sothengski.myloggiz.core.designsystem.components
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -73,7 +77,8 @@ enum class FormattingTool {
  * (the same radius as its buttons),
  * `e-1` shadow, `s-1` padding, eight 44dp tool buttons with `c-primary` icons.
  * Show it only in edit mode while the body has focus; the screen places it
- * `s-2` from the screen edges.
+ * `s-2` from the screen edges. When the tools don't fit (phones under 376dp),
+ * the row scrolls sideways.
  */
 @Composable
 fun FormattingToolbar(
@@ -91,14 +96,19 @@ fun FormattingToolbar(
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(PocketSpacing.s1),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            FormattingTool.entries.forEach { tool ->
-                ToolButton(tool = tool, enabled = enabled, onClick = { onToolClick(tool) })
+        // Spread the tools across the bar when they fit; on narrow phones the
+        // row keeps its 44dp tools and scrolls sideways instead of cutting off Link.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .widthIn(min = maxWidth)
+                    .padding(PocketSpacing.s1),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                FormattingTool.entries.forEach { tool ->
+                    ToolButton(tool = tool, enabled = enabled, onClick = { onToolClick(tool) })
+                }
             }
         }
     }
@@ -165,8 +175,9 @@ private fun FormattingToolbarDarkPreview() = PocketPreview(darkTheme = true) { F
 
 /**
  * A 360dp phone: the toolbar gets 344dp (8dp screen margins) but its tools need
- * 360dp, so the last tool is cut off. Open question: the design has no narrow layout.
+ * 360dp, so the row scrolls sideways to reach Link (agreed; the design has no
+ * narrow layout).
  */
-@Preview(name = "360dp phone: overflows (open question)", widthDp = 376)
+@Preview(name = "360dp phone: scrolls", widthDp = 376)
 @Composable
 private fun FormattingToolbarNarrowPreview() = PocketPreview { FormattingToolbar(onToolClick = {}) }
