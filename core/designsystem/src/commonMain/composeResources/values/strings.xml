@@ -118,4 +118,11 @@
     <string name="error_disk_full">Couldn’t save. Your phone is out of storage.</string>
     <string name="error_save_failed">Couldn’t save this change. Try again.</string>
     <string name="error_load_failed">Couldn’t open your notes. Try again.</string>
+    <!-- Note screen -->
+    <string name="pinned_message">Pinned to the top of your notes</string>
+    <string name="unpinned_message">Unpinned</string>
+    <string name="export_done">Exported “%1$s”</string>
+    <string name="opening_link">Opening %1$s in your browser</string>
+    <!-- Not in the design: wording drafted, to be confirmed -->
+    <string name="export_failed">Couldn’t export “%1$s”. The file couldn’t be saved.</string>
 </resources>
