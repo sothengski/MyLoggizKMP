@@ -1,347 +1,156 @@
-# MyLoggiz KMP
+<p align="center">
+  <img src="design/brand/myloggiz-logo.png" alt="MyLoggiz" width="320">
+</p>
 
-A production-ready **Kotlin Multiplatform** task-management app targeting **Android** and **iOS**, built with Compose Multiplatform and fully shared UI logic.
+# MyLoggiz
 
-[![CI](https://github.com/your-org/MyLoggizKMP/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/MyLoggizKMP/actions/workflows/ci.yml)
+A **local-first Markdown notes app** for Android and iOS, built with Kotlin Multiplatform and Compose Multiplatform.
+
+Write notes in Markdown, read them formatted, and find any note fast through search. MyLoggiz runs fully offline: no account, no server, no sync. Notes live on the device and can be imported or exported one at a time as plain `.md` files.
+
+[![CI](https://github.com/sothengski/MyLoggizKMP/actions/workflows/ci.yml/badge.svg)](https://github.com/sothengski/MyLoggizKMP/actions/workflows/ci.yml)
 
 ---
 
 ## Features
 
-| Feature      | Details                                                                                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Auth         | Sign In · Sign Up · Forgot Password                                                                                                                                 |
-| Tasks        | Create · Edit · Detail · Delete · Toggle complete · Search · Multi-category filter · Status filter (All / Pending / Completed) · Reminder + notification preference |
-| Categories   | Create · Edit · Detail · Delete · Search · Custom color · Custom emoji icon                                                                                         |
-| Settings     | User profile (name, email, initials avatar, edit dialog) · Theme (System / Light / Dark) · Language (English / French / Khmer)                                      |
-| Navigation   | State-based backstack · Deep links (`myloggiz://login`, `myloggiz://home`)                                                                                          |
-| Responsive   | Adaptive layout (compact < 600 dp · medium < 840 dp · expanded ≥ 840 dp)                                                                                            |
-| i18n         | English · Français · ខ្មែរ                                                                                                                                          |
-| Environments | Dev · Staging · Production — values loaded from `.env`, injected via `BuildConfig`                                                                                  |
+| Area | What it does |
+| --- | --- |
+| **Managing notes** | Create a note in one tap · autosave while typing (no save button) · list sorted by last edited · pin notes to the top · delete with a confirmation that names the note |
+| **Writing in Markdown** | Raw Markdown editor (headings, bold, italic, lists, checklists, quotes, code blocks, web links) · formatting toolbar above the keyboard that wraps the selection where it applies · edit / preview toggle · tickable checklists and tappable links in preview |
+| **Search** | Full-text search over titles and note text · title matches rank first · snippets with the matches highlighted |
+| **Import / export** | Import a single `.md` file from the notes list as a new note · export any note as a single `.md` file named after its title |
+| **General** | Sample notes on first launch · light and dark theme (follows the system until you pick one with the sun/moon button on the notes list) · helpful empty states |
+
+The app has three screens (Notes list, Note, Search) and one dialog (Delete confirmation).
+
+The full behaviour, including what is deliberately **out of scope** (sync, tags, folders, attachments, wiki links, version history, bulk import/export, encryption, …), is in the **[feature specification](MyLoggiz-Feature-Specification.md)**.
 
 ---
 
-## Tech Stack
+## Tech stack
 
-| Layer              | Technology                                                       |
-| ------------------ | ---------------------------------------------------------------- |
-| Language           | Kotlin 2.4.0                                                     |
-| UI                 | Compose Multiplatform 1.11.1                                     |
-| Design system      | Material 3 1.11.0-alpha07                                        |
-| Architecture       | MVI + Clean Architecture                                         |
-| State management   | `StateFlow` / `SharedFlow` + `ViewModel`                         |
-| DI                 | Manual `AppModule` singleton                                     |
-| Local DB           | In-memory repositories (interface-ready for SQLDelight)          |
-| Time               | `kotlin.time.Clock.System` (multiplatform, no platform bridging) |
-| Tests              | `kotlin.test` + `kotlinx-coroutines-test`                        |
-| CI                 | GitHub Actions                                                   |
-| Android min SDK    | 24                                                               |
-| Android target SDK | 36                                                               |
-| iOS targets        | `iosArm64` · `iosSimulatorArm64`                                 |
+Versions live only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
----
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────┐
-│                     UI Layer (MVI)                  │
-│  State  ◄──  ViewModel  ◄──  Intent                 │
-└───────────────────┬─────────────────────────────────┘
-                    │ use cases
-┌───────────────────▼─────────────────────────────────┐
-│                   Domain Layer                      │
-│  Model  (BaseModel · Task · Category · User)        │
-│  Repository interfaces                              │
-│  Use cases  (one class per operation)               │
-└───────────────────┬─────────────────────────────────┘
-                    │ implementations
-┌───────────────────▼─────────────────────────────────┐
-│                   Data Layer                        │
-│  TaskRepositoryImpl      (in-memory → SQLDelight)   │
-│  CategoryRepositoryImpl                             │
-│  UserRepositoryImpl                                 │
-└─────────────────────────────────────────────────────┘
-```
-
-### MVI Flow
-
-```
-User action  →  dispatch(Intent)  →  ViewModel reduces  →  new State  →  UI recomposes
-                                                    └──►  one-shot effect via SharedFlow
-```
+| Concern | Library |
+| --- | --- |
+| Language & targets | Kotlin Multiplatform — Android (minSdk 26, target/compile SDK 36) and iOS (`iosArm64`, `iosSimulatorArm64`) |
+| UI | Compose Multiplatform, Material 3 as the component base, restyled to the Pocket design system |
+| Architecture | MVI (State / Action / Event + ViewModel), feature-first modules with `presentation` → `domain` ← `data` |
+| DI | Koin |
+| Lifecycle & navigation | JetBrains multiplatform lifecycle, saved state and type-safe `navigation-compose` |
+| Local database | Room KMP with the bundled SQLite driver (KSP) |
+| Markdown | JetBrains Markdown (`org.jetbrains:markdown`) |
+| Time | `kotlin.time.Clock` and kotlinx-datetime |
+| Serialization | KotlinX Serialization |
+| Async | Coroutines + Flow |
+| Resources | Compose Multiplatform resources (strings, bundled fonts, drawables) |
+| File import / export | No library: hand-written `expect`/`actual` over Android's Storage Access Framework and iOS's `UIDocumentPickerViewController` |
+| Testing | `kotlin.test`, AssertK, Turbine, `kotlinx-coroutines-test` (all in `commonTest`) |
+| Build | Gradle 9, AGP KMP library plugin, convention plugins in `build-logic/` |
 
 ---
 
-## Credential & Environment Pipeline
-
-Secrets never live in source code. The chain is:
-
-```
-.env  (gitignored)
-  └─ DEV_API_BASE_URL / DEV_API_KEY / …
-       │
-       │  build.gradle.kts reads .env at Gradle sync
-       ▼
-  BuildConfig  (generated, never committed)
-       │
-       │  MainActivity.kt reads BuildConfig on app launch
-       ▼
-  AppConfig  (shared KMP object, read anywhere in shared code)
-       └─ apiBaseUrl · apiKey · environment · isDebug
-```
-
-### `.env` keys
-
-| Key                    | Used for                            |
-| ---------------------- | ----------------------------------- |
-| `DEV_API_BASE_URL`     | Dev flavor API base URL             |
-| `STAGING_API_BASE_URL` | Staging flavor API base URL         |
-| `PROD_API_BASE_URL`    | Production flavor API base URL      |
-| `DEV_API_KEY`          | Dev API key                         |
-| `STAGING_API_KEY`      | Staging API key                     |
-| `PROD_API_KEY`         | Production API key                  |
-| `KEYSTORE_PATH`        | Path to Android release keystore    |
-| `KEYSTORE_PASSWORD`    | Keystore password                   |
-| `KEY_ALIAS`            | Key alias inside the keystore       |
-| `KEY_PASSWORD`         | Key password                        |
-| `FCM_SERVER_KEY`       | Firebase Cloud Messaging server key |
-
-Copy `.env.example` to `.env` and fill in real values. `.env` is gitignored; `.env.example` is committed with empty values as a template.
-
-### Using `AppConfig` in shared code
-
-```kotlin
-// Read from anywhere in commonMain
-val url  = AppConfig.apiBaseUrl       // "https://dev-api.myloggiz.com"
-val key  = AppConfig.apiKey           // injected from .env
-val dbg  = AppConfig.isDebug          // true unless env == "prod"
-```
-
-### iOS setup
-
-Call this in `MainViewController.kt` before `App()`:
-
-```kotlin
-AppConfig.environment = "dev"   // or "staging" / "prod"
-AppConfig.apiBaseUrl  = "https://dev-api.example.com"
-AppConfig.apiKey      = "your_ios_api_key"
-```
-
----
-
-## Project Structure
+## Project structure
 
 ```
 MyLoggizKMP/
-├── .env                            # Real secrets — gitignored
-├── .env.example                    # Template — committed, empty values
-├── .github/workflows/ci.yml        # CI pipeline (5 jobs)
-├── androidApp/
-│   ├── build.gradle.kts            # Reads .env → BuildConfig fields
-│   └── src/main/kotlin/.../
-│       └── MainActivity.kt         # Injects BuildConfig → AppConfig
-├── iosApp/                         # Xcode project
-└── shared/src/
-    ├── androidMain/                # Android actuals (UUID)
-    ├── iosMain/                    # iOS actuals (UUID via NSUUID)
-    ├── commonMain/kotlin/.../
-    │   ├── Platform.kt             # expect uuid(); currentTimeMillis() via kotlin.time.Clock
-    │   ├── App.kt                  # Root composable, full screen graph
-    │   ├── core/
-    │   │   ├── config/AppConfig.kt # Runtime-injected environment config
-    │   │   ├── i18n/Strings.kt     # 100+ localised strings (EN / FR / KH)
-    │   │   ├── navigation/Screen.kt
-    │   │   ├── responsive/WindowSize.kt
-    │   │   └── theme/AppTheme.kt
-    │   ├── domain/
-    │   │   ├── model/              # BaseModel · Task · Category · User
-    │   │   ├── repository/         # Pure Kotlin interfaces
-    │   │   └── usecase/            # One class per operation (13 total)
-    │   ├── data/repository/        # In-memory implementations
-    │   ├── di/AppModule.kt         # Manual DI wiring + ViewModel factories
-    │   └── ui/
-    │       ├── auth/               # Login · Signup · ForgotPassword
-    │       ├── components/         # AppTopBar · SearchBar · EmojiCard · ConfirmDeleteDialog · …
-    │       └── home/
-    │           ├── task/           # TaskScreen · TaskDetail · AddEditTask
-    │           ├── category/       # CategoryScreen · CategoryDetail · AddEditCategory
-    │           └── settings/       # SettingScreen (profile + theme + language)
-    └── commonTest/                 # 15 unit tests across 3 test classes
+├── androidApp/                 Thin Android shell: MainActivity, Application (starts Koin), manifest, launcher icons
+├── composeApp/                 App shell: App(), Koin start, nav host, theme wiring, iOS MainViewController
+├── iosApp/                     Xcode entry point (iOSApp.swift starts Koin)
+├── core/
+│   ├── domain/                 Shared models, repository interfaces, Result / DataError
+│   ├── database/               Room database (notes table), entities, DAOs, migrations, exported schemas
+│   ├── data/                   Repository implementations, mappers, stored theme setting
+│   ├── files/                  File open / save launchers (SAF on Android, document picker on iOS)
+│   ├── presentation/           UiText, ObserveAsEvents, shared UI helpers
+│   └── designsystem/           Pocket theme, tokens, fonts, icons, components, Markdown rendering
+├── feature/
+│   ├── myloggiz/{domain,data,presentation}   Notes list, note screen, pin, delete, import / export
+│   └── search/{domain,data,presentation}     Search screen and matcher
+├── build-logic/convention/     Gradle convention plugins
+├── design/                     Pocket design system, clickable prototypes, brand assets
+└── MyLoggiz-Feature-Specification.md
 ```
+
+Packages follow `com.sothengski.myloggiz` + the module path, e.g. `:feature:search:presentation` → `com.sothengski.myloggiz.feature.search.presentation`.
 
 ---
 
-## Domain Models
+## Design
 
-### BaseModel
+All UI comes from the **MyLoggiz Pocket** design system in [`design/pocket/`](design/pocket/):
 
-```kotlin
-data class BaseModel(
-    val createdAt: Long = currentTimeMillis(),
-    val updatedAt: Long = currentTimeMillis(),
-    val deletedAt: Long? = null,            // null = active, non-null = soft-deleted
-) {
-    val isDeleted: Boolean get() = deletedAt != null
-    fun markDeleted(): BaseModel = copy(deletedAt = currentTimeMillis(), updatedAt = currentTimeMillis())
-    fun markUpdated(): BaseModel = copy(updatedAt = currentTimeMillis())
-}
-```
-
-### Task
-
-```kotlin
-data class Task(
-    val id: String = uuid(),
-    val name: String,
-    val description: String = "",
-    val imageThumbnail: String? = null,
-    val images: List<String> = emptyList(),
-    val isActive: Boolean = true,
-    val categoryIds: List<String> = emptyList(),
-    val isComplete: Boolean = false,
-    val reminderDateTime: Long? = null,
-    val notificationMinutesBefore: Int? = null,
-    val base: BaseModel = BaseModel(),
-)
-```
-
-### Category
-
-```kotlin
-data class Category(
-    val id: String = uuid(),
-    val name: String,
-    val description: String = "",
-    val color: String = "#6200EE",      // hex string, parsed to Compose Color at UI layer
-    val iconThumbnail: String = "📁",   // emoji
-    val isActive: Boolean = true,
-    val base: BaseModel = BaseModel(),
-)
-```
-
-### User
-
-```kotlin
-data class User(
-    val id: String = "local_user",
-    val name: String = "",
-    val email: String = "",
-    val profilePictureUrl: String? = null,
-)
-```
+- [`design/pocket/README.md`](design/pocket/README.md) — principles, content and voice, type, colour, spacing, iconography and how it maps to Compose.
+- `design/pocket/components/<Name>/` — one folder per component with its anatomy, states and rules.
+- [`design/pocket/index.html`](design/pocket/index.html) — open in a browser for the design-system docs and clickable prototypes of every screen (Notes list, Note, Search).
+- [`design/brand/`](design/brand/) — logo and app icon.
 
 ---
 
-## Environments
-
-Three build flavours in `androidApp/build.gradle.kts`, all values sourced from `.env`:
-
-| Flavour   | App ID suffix | `.env` URL key         |
-| --------- | ------------- | ---------------------- |
-| `dev`     | `.dev`        | `DEV_API_BASE_URL`     |
-| `staging` | `.staging`    | `STAGING_API_BASE_URL` |
-| `prod`    | _(none)_      | `PROD_API_BASE_URL`    |
-
----
-
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
-- Android Studio Meerkat or later
-- Xcode 16+ (for iOS builds)
 - JDK 17+
-- Kotlin Multiplatform plugin
+- Android SDK with API 36
+- Xcode 26+ for iOS builds (Compose Multiplatform 1.11 links against the iOS 26 SDK; the app's deployment target is iOS 18.2)
+- An Apple Silicon Mac for the iOS simulator (only the `arm64` simulator is built)
 
-### 1 — Configure environment
+No API keys or `.env` file are needed: the app has no backend.
 
-```bash
-cp .env.example .env
-# Open .env and fill in your API URLs and keys
-```
-
-### 2 — Run Android (dev debug)
+### Android
 
 ```bash
-./gradlew :androidApp:assembleDevDebug
-# Install directly on a connected device
-./gradlew :androidApp:installDevDebug
+./gradlew :androidApp:assembleDebug
+./gradlew :androidApp:installDebug   # install on a connected device or emulator
 ```
 
-### 3 — Run iOS
+### iOS
 
 ```bash
-# Build shared framework
-./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
-# Then open iosApp/iosApp.xcodeproj in Xcode and run
+# Fast check: link the shared framework for the simulator
+./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
+
+# Full build of the Xcode project
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+  CODE_SIGNING_ALLOWED=NO build -quiet
 ```
 
-### Test Deep Links (Android)
-
-```bash
-adb shell am start -W \
-  -a android.intent.action.VIEW \
-  -d "myloggiz://home" \
-  com.example.myloggizkmp.dev
-```
+Or open `iosApp/iosApp.xcodeproj` in Xcode and run. To run on a device, set your `TEAM_ID` in [`iosApp/Configuration/Config.xcconfig`](iosApp/Configuration/Config.xcconfig).
 
 ---
 
-## Running Tests
+## Tests
+
+Local unit tests live in each module's `commonTest` and run on the Android host JVM and the iOS simulator:
 
 ```bash
-# All shared tests (Android JVM host + iOS simulator)
-./gradlew :shared:allTests
-
-# Android host tests only
-./gradlew :shared:testAndroidHostTest
-
-# iOS simulator tests only
-./gradlew :shared:iosSimulatorArm64Test
+./gradlew testAndroidHostTest iosSimulatorArm64Test
 ```
 
-### Test coverage
-
-| Test class                | Tests | What it covers                                                      |
-| ------------------------- | ----- | ------------------------------------------------------------------- |
-| `TaskStateFilterTest`     | 8     | All / Pending / Completed filter, search, category filter, combined |
-| `CategoryStateFilterTest` | 4     | Empty query, case-insensitive name, description search, no match    |
-| `BaseModelTest`           | 3     | New not deleted, `markDeleted`, `markUpdated`                       |
+UI, instrumented, integration and end-to-end tests are out of scope for this project.
 
 ---
 
-## CI/CD
+## CI
 
-The GitHub Actions pipeline (`.github/workflows/ci.yml`) runs on every push and PR to `main` / `develop`:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request to `main` and `develop`:
 
-| Job                         | Runner   | What it does                            |
-| --------------------------- | -------- | --------------------------------------- |
-| `test-shared`               | ubuntu   | Runs all `commonTest` unit tests        |
-| `build-android`             | ubuntu   | Assembles `devDebug` APK                |
-| `test-android-instrumented` | ubuntu   | Android host tests (push only)          |
-| `build-ios`                 | macos-15 | Links debug framework for iOS simulator |
-| `lint-android`              | ubuntu   | Android Lint on `devDebug`              |
-
-Gradle caches are keyed on `**/*.gradle.kts` + `libs.versions.toml` hashes. In-progress runs are cancelled when a newer commit arrives on the same branch.
+| Job | Runner | What it does |
+| --- | --- | --- |
+| `test-unit` | ubuntu | Unit tests on the Android host JVM |
+| `build-android` | ubuntu | Builds the debug APK |
+| `build-ios` | macos-26 | Links the iOS simulator framework and runs the unit tests on the iOS simulator |
+| `lint-android` | ubuntu | Android Lint on the debug build |
 
 ---
 
-## Roadmap
+## Contributing
 
-- [ ] SQLDelight integration (replace in-memory repositories with persistent storage)
-- [ ] REST API integration (Ktor client, connect to `AppConfig.apiBaseUrl`)
-- [ ] Offline sync with conflict resolution
-- [ ] Push notifications (AlarmManager on Android · UNUserNotificationCenter on iOS)
-- [ ] Image picker (camera + gallery via `expect/actual`)
-- [ ] Date/time picker for task reminders (Material3 `DatePickerDialog` + `TimePickerDialog`)
-- [ ] `proguard-rules.pro` for release builds
-- [ ] Web target (Compose for Web / WASM)
+Agent and contributor conventions (module rules, design rules, skills, definition of done, commit style) are in [`AGENTS.md`](AGENTS.md).
 
----
+## Licences
 
-## Learn More
-
-- [Kotlin Multiplatform docs](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)
-- [Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/)
-- [Material 3](https://m3.material.io/)
+The bundled fonts (Bricolage Grotesque, Figtree, JetBrains Mono) are under the SIL Open Font License; their licence files are in [`core/designsystem/licenses/`](core/designsystem/licenses/).
