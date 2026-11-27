@@ -10,7 +10,7 @@ Four feature areas: **managing notes** (create, autosave, list sorted by last ed
 
 **The feature specification is the source of truth for behaviour:**
 - Local: [`MyLoggiz-Feature-Specification.md`](MyLoggiz-Feature-Specification.md)
-- Pinned version: <https://github.com/sothengski/MyLoggizKMP/blob/2e0064b6007243ddf881312d88604adf92e73f9c/MyLoggiz-Feature-Specification.md>
+- Pinned version: <https://github.com/sothengski/MyLoggizKMP/blob/bc31fefb18a073179920eaa9ab16105c1ac3698d/MyLoggiz-Feature-Specification.md>
 
 Read the spec before starting any feature. Its **Out of scope** list (sync, tags, folders, attachments, wiki links, version history, bulk import/export, encryption, …) is binding. Don't build any of it unless we ask.
 
