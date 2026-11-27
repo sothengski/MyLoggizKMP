@@ -40,9 +40,10 @@ fun NavGraphBuilder.myLoggizGraph(
         NoteRoot(
             route = entry.toRoute<NoteRoute>(),
             onBack = dropUnlessResumed { navController.popBackStack() },
+            // A deleted note always returns to the list, even when it was opened from search.
             onDeleted = dropUnlessResumed {
-                navController.previousBackStackEntry?.savedStateHandle?.set(NOTE_DELETED_KEY, true)
-                navController.popBackStack()
+                navController.getBackStackEntry<NotesListRoute>().savedStateHandle[NOTE_DELETED_KEY] = true
+                navController.popBackStack<NotesListRoute>(inclusive = false)
             },
         )
     }
