@@ -12,9 +12,10 @@ import org.intellij.markdown.flavours.gfm.GFMTokenTypes
  * ViewModel), then hand it to `MarkdownPreview`.
  *
  * Parsing uses JetBrains Markdown with the GFM flavour (for checklists).
- * Anything the design doesn't cover (tables, rules, images, strikethrough,
- * HTML, reference links) is kept as its plain Markdown source, so no text is
- * ever lost.
+ * List items keep what is nested in them as children (lists, checklists, code
+ * blocks), to any depth. Anything the design doesn't cover (tables, rules,
+ * images, strikethrough, HTML, reference links) is kept as its plain Markdown
+ * source, so no text is ever lost.
  */
 @Immutable
 class MarkdownDocument private constructor(val blocks: List<MarkdownBlock>) {
@@ -49,7 +50,7 @@ sealed interface MarkdownBlock {
 
     data class Paragraph(val content: List<InlineSpan>) : MarkdownBlock
 
-    data class BulletList(val items: List<List<InlineSpan>>) : MarkdownBlock
+    data class BulletList(val items: List<BulletItem>) : MarkdownBlock
 
     data class OrderedList(val items: List<OrderedItem>) : MarkdownBlock
 
@@ -63,15 +64,29 @@ sealed interface MarkdownBlock {
     data class CodeBlock(val language: String?, val code: String) : MarkdownBlock
 }
 
+/**
+ * A bulleted item. [children] is what is nested inside it, indented under
+ * the item: lists of any kind, checklists or code blocks.
+ */
 @Immutable
-data class OrderedItem(val number: Int, val content: List<InlineSpan>)
+data class BulletItem(val content: List<InlineSpan>, val children: List<MarkdownBlock> = emptyList())
+
+/** A numbered item with the [number] the user typed; [children] as for [BulletItem]. */
+@Immutable
+data class OrderedItem(val number: Int, val content: List<InlineSpan>, val children: List<MarkdownBlock> = emptyList())
 
 /**
  * A checklist item. [line] is the 0-based line of the item in the source
  * Markdown, so the caller can rewrite `[ ]` ↔ `[x]` on that line when ticked.
+ * [children] as for [BulletItem].
  */
 @Immutable
-data class ChecklistEntry(val checked: Boolean, val content: List<InlineSpan>, val line: Int)
+data class ChecklistEntry(
+    val checked: Boolean,
+    val content: List<InlineSpan>,
+    val line: Int,
+    val children: List<MarkdownBlock> = emptyList(),
+)
 
 /** A run of text with one inline style. [linkUrl] is set for links. */
 @Immutable
@@ -152,7 +167,11 @@ private class BlockReader(private val source: String) {
         val code = if (contentNodes.isEmpty()) {
             ""
         } else {
-            source.substring(contentNodes.first().startOffset, contentNodes.last().endOffset)
+            // A fence nested in a list item is indented with the item; that indentation isn't code.
+            val fenceIndent = node.startOffset - lineStartOf(node.startOffset)
+            source.substring(lineStartOf(contentNodes.first().startOffset), contentNodes.last().endOffset)
+                .split('\n')
+                .joinToString("\n") { it.removeLeadingSpaces(fenceIndent) }
         }
         blocks += MarkdownBlock.CodeBlock(language, code)
     }
@@ -162,38 +181,27 @@ private class BlockReader(private val source: String) {
         blocks += MarkdownBlock.CodeBlock(language = null, code = code.trimEnd('\n'))
     }
 
-    /** Flattens nested lists and splits runs of checklist / bullet / numbered items into blocks. */
+    /**
+     * Splits a list into runs of checklist / bullet / numbered items, one block
+     * per run. Whatever is nested in an item (lists, checklists, code) becomes
+     * that item's children, read the same way, so nesting can go to any depth.
+     */
     private fun list(node: ASTNode) {
         val run = mutableListOf<ListEntry>()
         fun flush() {
             if (run.isEmpty()) return
             blocks += when (run.first()) {
                 is ListEntry.Task -> MarkdownBlock.Checklist(run.map { (it as ListEntry.Task).entry })
-                is ListEntry.Bullet -> MarkdownBlock.BulletList(run.map { (it as ListEntry.Bullet).content })
+                is ListEntry.Bullet -> MarkdownBlock.BulletList(run.map { (it as ListEntry.Bullet).item })
                 is ListEntry.Numbered -> MarkdownBlock.OrderedList(run.map { (it as ListEntry.Numbered).item })
             }
             run.clear()
         }
-        fun visit(listNode: ASTNode) {
-            listNode.children.filter { it.type == MarkdownElementTypes.LIST_ITEM }.forEach { item ->
-                val entry = listEntry(item)
-                if (run.isNotEmpty() && run.first()::class != entry::class) flush()
-                run += entry
-                item.children.forEach { child ->
-                    when (child.type) {
-                        MarkdownElementTypes.UNORDERED_LIST, MarkdownElementTypes.ORDERED_LIST -> visit(child)
-                        MarkdownElementTypes.PARAGRAPH, MarkdownTokenTypes.LIST_BULLET,
-                        MarkdownTokenTypes.LIST_NUMBER, GFMTokenTypes.CHECK_BOX,
-                        MarkdownTokenTypes.EOL, MarkdownTokenTypes.WHITE_SPACE -> Unit
-                        else -> {
-                            flush()
-                            readBlock(child)
-                        }
-                    }
-                }
-            }
+        node.children.filter { it.type == MarkdownElementTypes.LIST_ITEM }.forEach { item ->
+            val entry = listEntry(item)
+            if (run.isNotEmpty() && run.first()::class != entry::class) flush()
+            run += entry
         }
-        visit(node)
         flush()
     }
 
@@ -203,6 +211,7 @@ private class BlockReader(private val source: String) {
             val spans = InlineReader(source).read(paragraph.children)
             if (index > 0) listOf(InlineSpan(" ")) + spans else spans
         }.merged()
+        val children = BlockReader(source).read(item.children.filter { it.type !in ItemOwnTypes })
         val checkBox = item.children.firstOrNull { it.type == GFMTokenTypes.CHECK_BOX }
         val number = item.children.firstOrNull { it.type == MarkdownTokenTypes.LIST_NUMBER }
         return when {
@@ -211,12 +220,13 @@ private class BlockReader(private val source: String) {
                     checked = checkBox.text().contains('x', ignoreCase = true),
                     content = content,
                     line = lineOf(item.startOffset),
+                    children = children,
                 ),
             )
             number != null -> ListEntry.Numbered(
-                OrderedItem(number.text().takeWhile { it.isDigit() }.toIntOrNull() ?: 1, content),
+                OrderedItem(number.text().takeWhile { it.isDigit() }.toIntOrNull() ?: 1, content, children),
             )
-            else -> ListEntry.Bullet(content)
+            else -> ListEntry.Bullet(BulletItem(content, children))
         }
     }
 
@@ -226,13 +236,33 @@ private class BlockReader(private val source: String) {
         return line
     }
 
+    private fun lineStartOf(offset: Int): Int = source.lastIndexOf('\n', offset - 1) + 1
+
     private fun ASTNode.text(): String = source.substring(startOffset, endOffset)
 
     private sealed interface ListEntry {
         data class Task(val entry: ChecklistEntry) : ListEntry
-        data class Bullet(val content: List<InlineSpan>) : ListEntry
+        data class Bullet(val item: BulletItem) : ListEntry
         data class Numbered(val item: OrderedItem) : ListEntry
     }
+}
+
+/** The parts of a list item that make up the item itself; everything else is nested in it. */
+private val ItemOwnTypes = setOf(
+    MarkdownElementTypes.PARAGRAPH,
+    MarkdownTokenTypes.LIST_BULLET,
+    MarkdownTokenTypes.LIST_NUMBER,
+    GFMTokenTypes.CHECK_BOX,
+    MarkdownTokenTypes.EOL,
+    MarkdownTokenTypes.WHITE_SPACE,
+)
+
+/** Drops up to [count] leading spaces (a tab counts as reaching [count]). */
+private fun String.removeLeadingSpaces(count: Int): String {
+    var index = 0
+    while (index < length && index < count && this[index] == ' ') index++
+    if (index < count && index < length && this[index] == '\t') index++
+    return substring(index)
 }
 
 private fun String.removeIndent(): String {

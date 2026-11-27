@@ -112,15 +112,20 @@ class MarkdownDocumentTest {
     fun `a list mixing tasks and plain bullets splits into separate blocks in order`() {
         assertThat(blocks("- [ ] task\n- plain\n- [x] done")).containsExactly(
             Checklist(listOf(ChecklistEntry(false, listOf(text("task")), line = 0))),
-            BulletList(listOf(listOf(text("plain")))),
+            BulletList(listOf(BulletItem(listOf(text("plain"))))),
             Checklist(listOf(ChecklistEntry(true, listOf(text("done")), line = 2))),
         )
     }
 
     @Test
-    fun `nested list items are flattened after their parent so no text is lost`() {
+    fun `nested list items become children of their parent item`() {
         assertThat(blocks("- parent\n  - child\n- sibling")).containsExactly(
-            BulletList(listOf(listOf(text("parent")), listOf(text("child")), listOf(text("sibling")))),
+            BulletList(
+                listOf(
+                    BulletItem(listOf(text("parent")), children = listOf(BulletList(listOf(BulletItem(listOf(text("child"))))))),
+                    BulletItem(listOf(text("sibling"))),
+                ),
+            ),
         )
     }
 
@@ -208,7 +213,7 @@ class MarkdownDocumentTest {
 
     @Test
     fun `an empty list item renders as an empty bullet rather than vanishing`() {
-        assertThat(blocks("- \n- b")).containsExactly(BulletList(listOf(emptyList(), listOf(text("b")))))
+        assertThat(blocks("- \n- b")).containsExactly(BulletList(listOf(BulletItem(emptyList()), BulletItem(listOf(text("b"))))))
     }
 
     @Test

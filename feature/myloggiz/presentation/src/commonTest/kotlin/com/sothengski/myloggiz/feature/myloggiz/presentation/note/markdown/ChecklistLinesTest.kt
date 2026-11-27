@@ -3,6 +3,7 @@ package com.sothengski.myloggiz.feature.myloggiz.presentation.note.markdown
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import com.sothengski.myloggiz.core.designsystem.markdown.ChecklistEntry
 import com.sothengski.myloggiz.core.designsystem.markdown.MarkdownBlock
 import com.sothengski.myloggiz.core.designsystem.markdown.MarkdownDocument
 import kotlin.test.Test
@@ -49,10 +50,22 @@ class ChecklistLinesTest {
         assertThat(toggleChecklistLine("", 0, true)).isNull()
     }
 
+    /** Every checklist entry in the document, nested ones included. */
+    private fun entries(blocks: List<MarkdownBlock>): List<ChecklistEntry> = blocks.flatMap { block ->
+        when (block) {
+            is MarkdownBlock.Checklist -> block.items.flatMap { listOf(it) + entries(it.children) }
+            is MarkdownBlock.BulletList -> block.items.flatMap { entries(it.children) }
+            is MarkdownBlock.OrderedList -> block.items.flatMap { entries(it.children) }
+            else -> emptyList()
+        }
+    }
+
     @Test
-    fun `toggling the line the parser reports changes that parsed item`() {
-        val body = "## Saturday\r\n- [x] Farmers market\r\n\r\n> - [ ] Quiet evening\r\n1. [ ] Numbered task"
-        val entries = MarkdownDocument.parse(body).blocks.filterIsInstance<MarkdownBlock.Checklist>().flatMap { it.items }
+    fun `toggling the line the parser reports changes that parsed item at any depth`() {
+        val body = "## Saturday\r\n- [x] Farmers market\r\n  - [ ] Nested under a task\r\n\r\n> - [ ] Quiet evening\r\n" +
+            "1. [ ] Numbered task\r\n- Support\r\n  1. Step\r\n     - [x] Deep task"
+        val entries = entries(MarkdownDocument.parse(body).blocks)
+        assertThat(entries.map { it.line }).isEqualTo(listOf(1, 2, 5, 8))
         entries.forEach { entry ->
             val toggled = toggleChecklistLine(body, entry.line, !entry.checked)
             assertThat(toggled, name = "line ${entry.line}").isEqualTo(

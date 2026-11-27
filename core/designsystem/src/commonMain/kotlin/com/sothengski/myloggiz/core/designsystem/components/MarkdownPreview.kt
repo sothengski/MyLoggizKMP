@@ -1,6 +1,15 @@
 package com.sothengski.myloggiz.core.designsystem.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import com.sothengski.myloggiz.core.designsystem.markdown.BulletShape
+import com.sothengski.myloggiz.core.designsystem.markdown.bulletShape
+import com.sothengski.myloggiz.core.designsystem.markdown.orderedMarker
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
@@ -21,12 +31,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
@@ -120,13 +128,21 @@ private val ListIndent = 22.dp
 private val ListItemGap = 4.dp
 private val PanelVerticalPadding = 14.dp
 
+/**
+ * One block. [depth] is how many lists the block sits in plus one (1 at the top
+ * level); it picks the list markers for nested lists.
+ */
 @Composable
 private fun MarkdownBlockContent(
     block: MarkdownBlock,
     inlineStyles: InlineStyles,
     onCheckedChange: (line: Int, checked: Boolean) -> Unit,
     onLinkClick: (url: String) -> Unit,
+    depth: Int = 1,
 ) {
+    val nested: @Composable (List<MarkdownBlock>) -> Unit = { children ->
+        NestedBlocks(children, depth + 1, inlineStyles, onCheckedChange, onLinkClick)
+    }
     val scheme = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
     when (block) {
@@ -147,23 +163,40 @@ private fun MarkdownBlockContent(
             color = scheme.onSurface,
         )
 
-        is MarkdownBlock.BulletList -> ListItems(
-            markers = block.items.map { BulletMarker },
-            items = block.items.map { it.toAnnotatedString(inlineStyles, onLinkClick) },
-        )
+        is MarkdownBlock.BulletList -> Column(verticalArrangement = Arrangement.spacedBy(ListItemGap)) {
+            block.items.forEach { item ->
+                Column {
+                    ListItemRow(
+                        marker = { BulletMarker(bulletShape(depth)) },
+                        text = item.content.toAnnotatedString(inlineStyles, onLinkClick),
+                    )
+                    nested(item.children)
+                }
+            }
+        }
 
-        is MarkdownBlock.OrderedList -> ListItems(
-            markers = block.items.map { "${it.number}. " },
-            items = block.items.map { it.content.toAnnotatedString(inlineStyles, onLinkClick) },
-        )
+        is MarkdownBlock.OrderedList -> Column(verticalArrangement = Arrangement.spacedBy(ListItemGap)) {
+            block.items.forEach { item ->
+                Column {
+                    ListItemRow(
+                        marker = { NumberMarker(orderedMarker(item.number, depth)) },
+                        text = item.content.toAnnotatedString(inlineStyles, onLinkClick),
+                    )
+                    nested(item.children)
+                }
+            }
+        }
 
         is MarkdownBlock.Checklist -> Column(verticalArrangement = Arrangement.spacedBy(PocketSpacing.s2)) {
             block.items.forEach { entry ->
-                ChecklistItem(
-                    text = entry.content.toAnnotatedString(inlineStyles, onLinkClick),
-                    checked = entry.checked,
-                    onCheckedChange = { checked -> onCheckedChange(entry.line, checked) },
-                )
+                Column {
+                    ChecklistItem(
+                        text = entry.content.toAnnotatedString(inlineStyles, onLinkClick),
+                        checked = entry.checked,
+                        onCheckedChange = { checked -> onCheckedChange(entry.line, checked) },
+                    )
+                    nested(entry.children)
+                }
             }
         }
 
@@ -181,30 +214,91 @@ private fun MarkdownBlockContent(
     }
 }
 
-private const val BulletMarker = "• "
-
+/**
+ * What is nested in a list item, 22dp in so it starts where the item's text
+ * starts (or 22dp in from a checklist row). Nested bulleted and numbered lists
+ * sit 4dp below the item; checklists, code and anything else sit `s-2` below.
+ */
 @Composable
-private fun ListItems(markers: List<String>, items: List<AnnotatedString>) {
-    val scheme = MaterialTheme.colorScheme
-    val style = MaterialTheme.typography.bodyLarge
-    Column(verticalArrangement = Arrangement.spacedBy(ListItemGap)) {
-        items.forEachIndexed { index, item ->
-            Row {
-                // The marker hangs in the 22dp indent, right-aligned to the text like a CSS outside marker.
-                Text(
-                    text = markers[index],
-                    modifier = Modifier.width(ListIndent),
-                    style = style,
-                    color = scheme.primary,
-                    textAlign = TextAlign.End,
-                    maxLines = 1,
-                    softWrap = false,
-                )
-                Text(text = item, modifier = Modifier.weight(1f), style = style, color = scheme.onSurface)
+private fun NestedBlocks(
+    children: List<MarkdownBlock>,
+    depth: Int,
+    inlineStyles: InlineStyles,
+    onCheckedChange: (line: Int, checked: Boolean) -> Unit,
+    onLinkClick: (url: String) -> Unit,
+) {
+    if (children.isEmpty()) return
+    Column(Modifier.fillMaxWidth().padding(start = ListIndent)) {
+        children.forEach { child ->
+            val gap = if (child is MarkdownBlock.BulletList || child is MarkdownBlock.OrderedList) ListItemGap else PocketSpacing.s2
+            Box(Modifier.padding(top = gap)) {
+                MarkdownBlockContent(child, inlineStyles, onCheckedChange, onLinkClick, depth)
             }
         }
     }
 }
+
+/** A list item's first line: the [marker] hangs in the 22dp indent, the text fills the rest. */
+@Composable
+private fun ListItemRow(marker: @Composable () -> Unit, text: AnnotatedString) {
+    Row {
+        Box(Modifier.width(ListIndent), contentAlignment = Alignment.TopEnd) { marker() }
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+/**
+ * `1.`, `a.` or `i.` in `c-primary`, right-aligned against the text like a CSS
+ * outside marker. A wide marker (`viii.`) grows to the left rather than wrapping.
+ */
+@Composable
+private fun NumberMarker(label: String) {
+    Text(
+        text = label,
+        modifier = Modifier
+            .wrapContentWidth(Alignment.End, unbounded = true)
+            .padding(end = MarkerGap),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.primary,
+        maxLines = 1,
+        softWrap = false,
+    )
+}
+
+/** A disc, ring or square in `c-primary`, centred on the item's first line. */
+@Composable
+private fun BulletMarker(shape: BulletShape) {
+    val style = MaterialTheme.typography.bodyLarge
+    val color = MaterialTheme.colorScheme.primary
+    val density = LocalDensity.current
+    val lineHeight = with(density) { style.lineHeight.toDp() }
+    val size = with(density) { (style.fontSize * BulletSizeEm).toDp() }
+    Box(Modifier.height(lineHeight).padding(end = MarkerGap), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(size)) {
+            when (shape) {
+                BulletShape.Disc -> drawCircle(color)
+                BulletShape.Ring -> {
+                    val stroke = this.size.minDimension * RingStrokeFraction
+                    drawCircle(color, radius = (this.size.minDimension - stroke) / 2, style = Stroke(stroke))
+                }
+                BulletShape.Square -> drawRect(color)
+            }
+        }
+    }
+}
+
+/** Space between a marker and the item text. */
+private val MarkerGap = 6.dp
+
+/** Bullets are about a third of the text size, like a browser's list bullets. */
+private const val BulletSizeEm = 0.35f
+
+private const val RingStrokeFraction = 0.22f
 
 @Composable
 private fun CodePanel(language: String?, code: String) {
@@ -335,6 +429,49 @@ private val SampleSnippets = """
     ```
 """.trimIndent()
 
+private val SampleTrip = """
+    ## Before we go
+    1. Book the flights
+    2. Reserve the flat in Alfama
+       1. Ask about late check-in
+       2. Confirm the deposit
+          1. Card, not cash
+    3. Packing
+       - Light jacket
+       - Walking shoes
+
+    ## Ideas for the evenings
+    - Food
+      - Fado dinner
+        - Book a table for Friday
+      - Time Out Market
+    - Views
+      1. Miradouro da Senhora do Monte
+      2. Santa Luzia at sunset
+""".trimIndent()
+
+private val SampleRelease = """
+    ## Ship 2.4
+    - [x] Freeze the branch
+    - [ ] Run the checks
+      - [x] Unit tests on both platforms
+      - [ ] Build the iOS app from Xcode, install it on a real phone and walk through every screen once before tagging
+      ```bash
+      ./gradlew testAndroidHostTest iosSimulatorArm64Test
+      ```
+    - [ ] Tag the release
+      1. Write the release notes
+      2. Push the tag
+         ```bash
+         git tag v2.4 && git push --tags
+         ```
+
+    ## After the launch
+    - Support
+      - [x] Answer the questions that came in overnight, starting with the ones about importing notes from other editors
+      - [ ] Thank the beta testers
+""".trimIndent()
+
 @Composable
 private fun PreviewSample(markdown: String) {
     MarkdownPreview(
@@ -375,3 +512,23 @@ private fun MarkdownPreviewEmptyDarkPreview() = PocketPreview(darkTheme = true) 
 @Preview(name = "Weekend, font scale 2x", widthDp = 393, heightDp = 1200)
 @Composable
 private fun MarkdownPreviewLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { PreviewSample(SampleWeekend) }
+
+@Preview(name = "Nested lists", widthDp = 393, heightDp = 760)
+@Composable
+private fun MarkdownPreviewNestedListsPreview() = PocketPreview { PreviewSample(SampleTrip) }
+
+@Preview(name = "Nested checklists and code", widthDp = 393, heightDp = 1000)
+@Composable
+private fun MarkdownPreviewNestedChecklistsPreview() = PocketPreview { PreviewSample(SampleRelease) }
+
+@Preview(name = "Nested lists, dark", widthDp = 393, heightDp = 760)
+@Composable
+private fun MarkdownPreviewNestedListsDarkPreview() = PocketPreview(darkTheme = true) { PreviewSample(SampleTrip) }
+
+@Preview(name = "Nested checklists and code, dark", widthDp = 393, heightDp = 1000)
+@Composable
+private fun MarkdownPreviewNestedChecklistsDarkPreview() = PocketPreview(darkTheme = true) { PreviewSample(SampleRelease) }
+
+@Preview(name = "Nested lists, font scale 2x", widthDp = 393, heightDp = 1600)
+@Composable
+private fun MarkdownPreviewNestedLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { PreviewSample(SampleTrip) }

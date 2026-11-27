@@ -3,6 +3,7 @@ package com.sothengski.myloggiz.core.designsystem.markdown
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import kotlin.test.Test
 
@@ -68,5 +69,20 @@ class MarkdownSyntaxTest {
         markdownSyntaxRanges(text).forEach { range ->
             assertThat(range.start in 0..range.end && range.end <= text.length, name = "$range").isTrue()
         }
+    }
+
+    @Test
+    fun `nested markers and boxes are tinted without their indentation`() {
+        assertThat(tinted("- a\n  - b\n    1. c\n  - [ ] d", SyntaxKind.Marker))
+            .containsExactly("- ", "- ", "1. ", "- ", "[ ] ")
+    }
+
+    @Test
+    fun `a ticked nested item and a nested code fence are muted`() {
+        val text = "- [ ] Run\n  - [x] Unit tests\n  ```\n  ./gradlew test\n  ```"
+        val muted = tinted(text, SyntaxKind.Muted)
+        assertThat(muted.any { it.contains("Unit tests") }).isTrue()
+        assertThat(muted.any { it.contains("./gradlew test") }).isTrue()
+        assertThat(tinted(text, SyntaxKind.Marker).count { it.trim().startsWith("```") }).isEqualTo(2)
     }
 }
