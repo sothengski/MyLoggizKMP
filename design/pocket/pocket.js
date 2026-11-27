@@ -171,8 +171,8 @@ function editedLabel(ts) {
   return `Edited ${a}`;
 }
 function plain(body) {
-  return body.split('\n').filter(l => !/^```/.test(l)).map(l => l
-    .replace(/^#{1,6}\s+/, '').replace(/^>\s?/, '').replace(/^\s*[-*] \[[ xX]\]\s/, '').replace(/^\s*[-*]\s/, '').replace(/^\s*\d+\.\s/, '')
+  return body.split('\n').filter(l => !/^\s*```/.test(l)).map(l => l
+    .replace(/^#{1,6}\s+/, '').replace(/^>\s?/, '').replace(/^\s*(?:[-*]|\d+\.) \[[ xX]\]\s/, '').replace(/^\s*[-*]\s/, '').replace(/^\s*\d+\.\s/, '')
   ).join(' ').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1').replace(/`([^`]+)`/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim();
 }
@@ -201,11 +201,6 @@ function md(body) {
     }
     if (/^\s*$/.test(l)) { i++; continue; }
     if ((m = l.match(/^(#{1,3})\s+(.*)$/))) { const t = m[1].length + 1; out += `<h${t}>${inline(m[2])}</h${t}>`; i++; continue; }
-    if (/^[-*] \[[ xX]\] /.test(l)) {
-      out += '<ul class="tasks">';
-      while (i < L.length && (m = L[i].match(/^[-*] \[([ xX])\] (.*)$/))) { out += `<li>${ui.task(inline(m[2]), m[1] !== ' ', { line: i })}</li>`; i++; }
-      out += '</ul>'; continue;
-    }
     if (/^([-*]|\d+\.) /.test(l)) { const [html, next] = list(L, i); out += html; i = next; continue; }
     if (/^>/.test(l)) {
       const buf = [];
@@ -219,26 +214,45 @@ function md(body) {
   return out;
 }
 
-/* A bulleted or numbered list starting at line i, with lists nested inside its items.
-   An item's nested list is indented deeper than the item (2 spaces under "- ", 3 under "1. ").
-   A line that is less indented, not a list item, or switches between bullets and numbers
-   at the same depth ends the list. Returns [html, next line]. */
-const LIST_ITEM = /^(\s*)([-*]|\d+\.) (.*)$/;
+/* A bulleted, numbered or checklist list starting at line i, with whatever is nested inside
+   its items: another list of any kind, or a fenced code block. Nested content is indented
+   deeper than its item (2 spaces under "- " and "- [ ] ", 3 under "1. "). A line that is
+   less indented, isn't a list item, or switches kind (bullets, numbers, checklist) at the
+   same depth ends the list; blank lines inside a list are allowed.
+   Returns [html, next line]. */
+const LIST_ITEM = /^(\s*)([-*]|\d+\.) (?:\[([ xX])\] )?(.*)$/;
+const FENCE = /^(\s*)```(.*)$/;
+const listKind = m => m[3] !== undefined ? 'tasks' : /\d/.test(m[2]) ? 'ol' : 'ul';
 function list(L, i) {
-  const first = L[i].match(LIST_ITEM), indent = first[1].length, ordered = /\d/.test(first[2]);
+  const first = L[i].match(LIST_ITEM), indent = first[1].length, kind = listKind(first);
   let html = '';
+  const intoLastItem = inner => { html = html.replace(/<\/li>$/, inner + '</li>'); };
+  const nestedFence = line => { const f = line.match(FENCE); return f && f[1].length > indent ? f : null; };
   while (i < L.length) {
-    const m = L[i].match(LIST_ITEM);
-    if (!m || m[1].length < indent) break;
-    if (m[1].length > indent) {
-      const [sub, next] = list(L, i);
-      html = html.replace(/<\/li>$/, sub + '</li>');
-      i = next; continue;
+    const l = L[i];
+    if (/^\s*$/.test(l)) {
+      let j = i; while (j < L.length && /^\s*$/.test(L[j])) j++;
+      const next = j < L.length ? L[j].match(LIST_ITEM) : null;
+      if ((next && next[1].length >= indent) || (j < L.length && nestedFence(L[j]))) { i = j; continue; }
+      break;
     }
-    if (/\d/.test(m[2]) !== ordered) break;
-    html += `<li>${inline(m[3])}</li>`; i++;
+    const fence = html ? nestedFence(l) : null;
+    if (fence) {
+      const pad = fence[1].length, lang = fence[2].trim(), buf = []; i++;
+      while (i < L.length && !/^\s*```/.test(L[i])) { const line = L[i++]; buf.push(line.slice(Math.min(pad, line.match(/^ */)[0].length))); }
+      i++;
+      intoLastItem(`<pre${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(buf.join('\n'))}</code></pre>`);
+      continue;
+    }
+    const m = l.match(LIST_ITEM);
+    if (!m || m[1].length < indent) break;
+    if (m[1].length > indent) { const [sub, next] = list(L, i); intoLastItem(sub); i = next; continue; }
+    if (listKind(m) !== kind) break;
+    html += kind === 'tasks' ? `<li>${ui.task(inline(m[4]), m[3] !== ' ', { line: i })}</li>` : `<li>${inline(m[4])}</li>`;
+    i++;
   }
-  return [`<${ordered ? 'ol' : 'ul'}>${html}</${ordered ? 'ol' : 'ul'}>`, i];
+  const open = kind === 'tasks' ? '<ul class="tasks">' : `<${kind}>`;
+  return [`${open}${html}</${kind === 'tasks' ? 'ul' : kind}>`, i];
 }
 
 /* ---------------- Raw Markdown highlighting (edit) ---------------- */
@@ -254,11 +268,11 @@ function hlInline(raw) {
 function hl(body) {
   let inCode = false;
   return body.split('\n').map(l => {
-    if (/^```/.test(l)) { inCode = !inCode; return `<span class="mk">${esc(l)}</span>`; }
+    if (/^\s*```/.test(l)) { inCode = !inCode; return `<span class="mk">${esc(l)}</span>`; }
     if (inCode) return `<span class="codeln">${esc(l)}</span>`;
     let m, lead = '', pre = '', rest = l, cls = '';
     if ((m = l.match(/^(#{1,3}\s)(.*)$/))) { pre = m[1]; rest = m[2]; cls = 'h'; }
-    else if ((m = l.match(/^([-*] \[[ xX]\] )(.*)$/))) { pre = m[1]; rest = m[2]; cls = /x/i.test(m[1]) ? 'done' : ''; }
+    else if ((m = l.match(/^(\s*)((?:[-*]|\d+\.) \[[ xX]\] )(.*)$/))) { lead = m[1]; pre = m[2]; rest = m[3]; cls = /x/i.test(m[2]) ? 'done' : ''; }
     else if ((m = l.match(/^(> ?)(.*)$/))) { pre = m[1]; rest = m[2]; }
     else if ((m = l.match(/^(\s*)([-*] |\d+\. )(.*)$/))) { lead = m[1]; pre = m[2]; rest = m[3]; }
     return `<span class="${cls}">${esc(lead)}${pre ? `<span class="mk">${esc(pre)}</span>` : ''}${hlInline(rest)}</span>`;
@@ -390,6 +404,28 @@ Reading list:
 - Weekly review template
 - Learn to bind a notebook by hand` },
   blank: { id: 'blank', title: '', pinned: false, ago: 0, body: '' },
+  release: { id: 'release', title: 'Release day', pinned: false, ago: 20, body:
+`Checklists and code blocks can sit inside a list item too. Indent them under the item, like a nested list.
+
+## Ship 2.4
+- [x] Freeze the branch
+- [ ] Run the checks
+  - [x] Unit tests on both platforms
+  - [ ] Build the iOS app from Xcode, install it on a real phone and walk through every screen once before tagging
+  \`\`\`bash
+  ./gradlew testAndroidHostTest iosSimulatorArm64Test
+  \`\`\`
+- [ ] Tag the release
+  1. Write the release notes
+  2. Push the tag
+     \`\`\`bash
+     git tag v2.4 && git push --tags
+     \`\`\`
+
+## After the launch
+- Support
+  - [x] Answer the questions that came in overnight, starting with the ones about importing notes from other editors
+  - [ ] Thank the beta testers` },
   trip: { id: 'trip', title: 'Lisbon trip', pinned: false, ago: 50, body:
 `Lists nest when you indent an item under the one above: two spaces under \`- \`, three under \`1. \`.
 
@@ -567,7 +603,7 @@ class Phone {
       case 'check': {
         if (!n) break;
         const L = n.body.split('\n'), i = +t.dataset.line;
-        L[i] = /^[-*] \[ \]/.test(L[i]) ? L[i].replace(/^([-*]) \[ \]/, '$1 [x]') : L[i].replace(/^([-*]) \[[xX]\]/, '$1 [ ]');
+        L[i] = L[i].replace(/^(\s*(?:[-*]|\d+\.) )\[([ xX])\]/, (all, pre, box) => pre + (box === ' ' ? '[x]' : '[ ]'));
         n.body = L.join('\n'); n.edited = Date.now();
         this.scrollTop = this.host.querySelector('.pk-scroll').scrollTop; this.render(); break;
       }
