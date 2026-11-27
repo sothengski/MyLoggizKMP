@@ -302,6 +302,8 @@ const ui = {
       : `${o.caret ? '<i class="pk-caret" style="position:absolute;left:50px"></i>' : ''}<input type="search" placeholder="Search notes" value="${esc(query)}" aria-label="Search notes" enterkeyhint="search">`;
     return `<label class="pk-field ${o.state || ''}">${ic('search', 's20')}${inner}<button class="pk-iconbtn sm clear pk-sl" data-act="clear" aria-label="Clear search" ${query ? '' : 'hidden'} style="background:none">${ic('close', 's20')}</button></label>`;
   },
+  // The search field's look as a button: on the notes list it opens search.
+  entry: (o = {}) => `<button class="pk-field pk-entry pk-sl ${o.state || ''}" data-act="search" aria-label="Search notes">${ic('search', 's20')}<span class="ph">Search notes</span></button>`,
   label: t => `<div class="pk-label">${esc(t)}</div>`,
   count: n => `<p class="pk-count">${n} ${n === 1 ? 'note' : 'notes'}</p>`,
   card: (n, o = {}) => {
@@ -518,7 +520,7 @@ class Phone {
 
   listView() {
     const all = sortNotes(this.notes), pinned = all.filter(n => n.pinned), rest = all.filter(n => !n.pinned);
-    return `<header class="pk-listbar"><h1>Notes</h1><div class="acts">${ui.iconBtn('search', 'Search', { act: 'search' })}${ui.iconBtn('import', 'Import a .md file', { act: 'import' })}</div></header>
+    return `<header class="pk-listbar"><h1>Notes</h1><div class="acts">${ui.iconBtn('import', 'Import a .md file', { act: 'import' })}</div></header><div class="pk-listsearch">${ui.entry()}</div>
       <div class="pk-scroll">${pinned.length ? ui.label('Pinned') + `<div class="pk-tiles">${pinned.map((n, i) => ui.tile(n, i)).join('')}</div>` : ''}
       ${rest.length ? ui.label('Recent') + `<div class="pk-cards">${rest.map(n => ui.card(n)).join('')}</div>` : ''}
       ${all.length ? ui.count(all.length) : ui.empty('notes')}<div style="height:96px"></div></div>${ui.fab()}`;

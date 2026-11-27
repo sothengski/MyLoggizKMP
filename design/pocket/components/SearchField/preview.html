@@ -1,4 +1,4 @@
-<!-- @dsCard group="Inputs" height=300 subtitle="Pill search input with clear" -->
+<!-- @dsCard group="Inputs" height=420 subtitle="Pill search input with clear, and its list entry" -->
 <div id="root"></div>
 <script>
 const { ui, ic, doc, mk } = window.Pocket;
@@ -6,6 +6,7 @@ doc.mount([doc.row('', [
  ['Empty', ui.field('', { static: true }), 'w'], ['Focused, empty', ui.field('', { static: true, state: 'is-focused' }), 'w'],
  ['Filled', ui.field('plan', { static: true }), 'w'], ['Focused, filled', ui.field('plan', { static: true, state: 'is-focused' }), 'w'],
  ['Live (type here)', ui.field(''), 'w'],
+ ['Entry (notes list)', ui.entry(), 'w'], ['Entry, pressed', ui.entry({ state: 'is-pressed' }), 'w'], ['Entry, focused', ui.entry({ state: 'is-focused' }), 'w'],
 ])]);
 document.addEventListener('input', e => { const f = e.target.closest('.pk-field'); if (f) f.querySelector('.clear').hidden = !e.target.value; });
 document.addEventListener('click', e => { const c = e.target.closest('.clear'); if (c) { const i = c.parentElement.querySelector('input'); if (i) { i.value = ''; c.hidden = true; i.focus(); } } });

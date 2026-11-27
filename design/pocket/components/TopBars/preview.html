@@ -1,8 +1,8 @@
-<!-- @dsCard group="Navigation" height=330 subtitle="List, note and search bars" -->
+<!-- @dsCard group="Navigation" height=400 subtitle="List, note and search bars" -->
 <div id="root"></div>
 <script>
 const { ui, ic, doc, mk } = window.Pocket;
-const listbar = `<header class="pk-listbar"><h1>Notes</h1><div class="acts">${ui.iconBtn('search', 'Search')}${ui.iconBtn('import', 'Import a .md file')}</div></header>`;
+const listbar = `<header class="pk-listbar"><h1>Notes</h1><div class="acts">${ui.iconBtn('import', 'Import a .md file')}</div></header><div class="pk-listsearch">${ui.entry()}</div>`;
 const notebar = m => `<header class="pk-notebar">${ui.iconBtn('back_ios', 'Back to notes')}${ui.toggle(m)}${ui.iconBtn('more', 'More actions')}</header>`;
 const searchbar = `<header class="pk-searchbar">${ui.iconBtn('back_android', 'Back to notes', { tonal: false })}${ui.field('sour', { static: true, state: 'is-focused' })}</header>`;
 doc.mount([doc.row('', [['Notes list', listbar], ['Note, preview (iOS back)', notebar('preview')], ['Search (Android back)', searchbar]].map(c => [c[0], `<div style="width:393px;max-width:100%">${c[1]}</div>`]), 'top')]);
