@@ -30,6 +30,7 @@ import com.sothengski.myloggiz.core.designsystem.theme.PocketShapes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSizes
 import com.sothengski.myloggiz.core.designsystem.theme.PocketSpacing
 import com.sothengski.myloggiz.core.designsystem.theme.pocketShadow
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * A short confirmation or error at the bottom of the screen:
@@ -89,6 +90,21 @@ class PocketSnackbarVisuals(
 ) : SnackbarVisuals {
     override val actionLabel: String? = null
     override val withDismissAction: Boolean = false
+}
+
+/** How long a Pocket message stays on screen (Snackbar README). */
+const val PocketMessageMillis: Long = 3_500
+
+/**
+ * Shows [message] for [PocketMessageMillis], then dismisses it. A message
+ * already on screen is replaced at once, as in the prototype. Suspends until
+ * the message is gone; launch it from the screen's coroutine scope.
+ */
+suspend fun SnackbarHostState.showPocketMessage(message: String, isError: Boolean = false) {
+    currentSnackbarData?.dismiss()
+    withTimeoutOrNull(PocketMessageMillis) {
+        showSnackbar(PocketSnackbarVisuals(message = message, isError = isError))
+    }
 }
 
 /**
