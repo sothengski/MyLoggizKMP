@@ -20,7 +20,7 @@ class PocketIconsTest {
     private fun PocketIconSet.all(): List<ImageVector> = listOf(
         Search, Import, Pencil, Eye, Pin, Unpin, More, BackIos, BackAndroid, Close, Export, Trash,
         Check, CheckCircle, Alert, Note, SearchOff, Heading, Bold, Italic, BulletedList, Checklist,
-        Quote, Code, Link,
+        Quote, Code, Link, Sun, Moon,
     )
 
     private fun ImageVector.paths(): List<VectorPath> {
@@ -37,7 +37,7 @@ class PocketIconsTest {
     fun `every icon in every set builds on the 24dp grid with drawable paths`() {
         listOf(PocketIcons, PocketIcons.Small, PocketIcons.Large).forEach { set ->
             val icons = set.all()
-            assertThat(icons).hasSize(25)
+            assertThat(icons).hasSize(27)
             icons.forEach { icon ->
                 assertThat(icon.viewportWidth, name = icon.name).isEqualTo(24f)
                 assertThat(icon.viewportHeight, name = icon.name).isEqualTo(24f)

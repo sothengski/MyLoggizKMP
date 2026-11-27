@@ -174,6 +174,17 @@ open class PocketIconSet internal constructor(private val strokeWidth: Float) {
         stroke("M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1")
     }
 
+    /** Theme toggle while the app is dark: tap to switch to light. */
+    val Sun: ImageVector by icon("sun") {
+        circle(12f, 12f, 4f)
+        stroke("M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4")
+    }
+
+    /** Theme toggle while the app is light: tap to switch to dark. */
+    val Moon: ImageVector by icon("moon") {
+        stroke("M20 13.2A8 8 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2z")
+    }
+
     private fun icon(name: String, draw: IconDrawScope.() -> Unit): Lazy<ImageVector> = lazy {
         val builder = ImageVector.Builder(
             name = "Pocket.$name.$strokeWidth",
