@@ -77,8 +77,12 @@ jobs:
   # ── iOS build + unit tests (macOS only) ───────────────────────
   build-ios:
     name: Build iOS Framework and Unit Tests
-    runs-on: macos-15
+    # Compose Multiplatform 1.11 links against iOS 26 UIKit (UIViewLayoutRegion), so it needs Xcode 26+.
+    runs-on: macos-26
     steps:
+      - name: Show Xcode version
+        run: xcodebuild -version
+
       - uses: actions/checkout@v4
 
       - name: Set up JDK 17
