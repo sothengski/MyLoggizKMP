@@ -114,7 +114,7 @@
     <!-- File name used when a note or picked file has none -->
     <string name="untitled_file">Untitled.md</string>
 
-    <!-- Errors (not in the design: wording drafted, to be confirmed) -->
+    <!-- Errors (not in the design: wording agreed with us) -->
     <string name="error_disk_full">Couldn’t save. Your phone is out of storage.</string>
     <string name="error_save_failed">Couldn’t save this change. Try again.</string>
     <string name="error_load_failed">Couldn’t open your notes. Try again.</string>
@@ -123,7 +123,7 @@
     <string name="unpinned_message">Unpinned</string>
     <string name="export_done">Exported “%1$s”</string>
     <string name="opening_link">Opening %1$s in your browser</string>
-    <!-- Not in the design: wording drafted, to be confirmed -->
+    <!-- Not in the design: wording agreed with us -->
     <string name="export_failed">Couldn’t export “%1$s”. The file couldn’t be saved.</string>
     <!-- Search -->
     <string name="section_in_titles">In titles</string>

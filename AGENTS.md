@@ -126,6 +126,8 @@ Versions live only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). 
 - **Fonts are bundled** as Compose resources in `:core:designsystem` (`composeResources/font/`): static Google Fonts instances of Bricolage Grotesque 600/700, Figtree 400/400 italic/500/600/700 and JetBrains Mono 400. Their OFL licences live in `core/designsystem/licenses/`.
 - **Extra colours use one CompositionLocal.** Pocket colours without a Material 3 slot (pinned tiles, inverse error, selection, disabled, shadow tints) live in `MyLoggizColors`, provided only by `MyLoggizTheme` and read as `MyLoggizTheme.colors`. This is the single agreed exception to the "no custom `CompositionLocal`s" rule in `kmp-compose-architecture`. Don't add other locals.
 - **Search uses plain queries over the `notes` table, no FTS table.** It matches any part of a word and works for scripts written without spaces (Khmer, Thai), which FTS can't split.
+- **Search matches in Kotlin over Markdown-stripped text.** The search screen strips every note once per notes change (`markdownPlainText`) and matches the trimmed query as one phrase in titles and that text, ignoring case char by char (stdlib `indexOf(…, ignoreCase = true)`) so highlight ranges stay exact. No SQL `LIKE`: bundled SQLite only folds ASCII case and would match Markdown syntax and link URLs. Unicode normalisation (NFC vs NFD) is not handled. The matcher is `searchNotes` in `:feature:search:domain`.
+- **Error copy is agreed.** The `DataError.Local` messages and `export_failed` in `core/designsystem/.../strings.xml` (no design text exists for them) are confirmed as written.
 
 **From the project skills (only what the current spec needs):**
 
@@ -196,9 +198,7 @@ Report the commands you ran and their result. If something fails, say so with th
 
 Ask about these when they become relevant. Once one is agreed, move the answer into the right section above and delete it here.
 
-- **Search ranking and snippets.** How title-over-text ranking and highlighted snippets are produced (in SQL or in Kotlin), and how case-insensitive matching works beyond ASCII. Decide when the search feature starts.
 - **compileSdk 37.** Lifecycle 2.11.0 (stable) and navigation 2.10.x need compileSdk 37, which isn't installed. Until we move to 37, the catalog pins lifecycle `2.11.0-beta01` and navigation `2.9.2`. Don't bump them on your own.
-- **Generic error copy.** `DataError.Local` (`DISK_FULL`, `NOT_FOUND`, `UNKNOWN`) and a failed export have no user-facing text in the design. Drafted wording is in `core/designsystem/.../strings.xml` under "Errors" and `export_failed` (mapped in `feature/myloggiz/presentation/.../error/DataErrorText.kt`). Confirm or replace it.
 - **CI** (`.github/workflows/ci.yml`) still runs Android lint, which isn't part of the definition of done: keep or drop.
 
 ---
