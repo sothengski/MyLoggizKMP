@@ -6,8 +6,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.domain)
-            implementation(projects.core.data)
             implementation(projects.feature.myloggiz.domain)
+            implementation(libs.koin.core)
         }
     }
 }
