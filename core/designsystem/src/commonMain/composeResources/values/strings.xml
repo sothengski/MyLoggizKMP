@@ -105,4 +105,17 @@
     <string name="month_oct">Oct</string>
     <string name="month_nov">Nov</string>
     <string name="month_dec">Dec</string>
+    <!-- Notes list -->
+    <string name="section_recent">Recent</string>
+    <string name="import_done">Imported “%1$s”</string>
+    <string name="import_failed_too_large">Couldn’t import “%1$s”. The file is over 1 MB.</string>
+    <string name="import_failed_unreadable">Couldn’t import “%1$s”. The file isn’t readable text.</string>
+    <string name="note_deleted">Note deleted</string>
+    <!-- File name used when a note or picked file has none -->
+    <string name="untitled_file">Untitled.md</string>
+
+    <!-- Errors (not in the design: wording drafted, to be confirmed) -->
+    <string name="error_disk_full">Couldn’t save. Your phone is out of storage.</string>
+    <string name="error_save_failed">Couldn’t save this change. Try again.</string>
+    <string name="error_load_failed">Couldn’t open your notes. Try again.</string>
 </resources>
