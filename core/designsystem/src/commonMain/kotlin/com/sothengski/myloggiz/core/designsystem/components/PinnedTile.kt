@@ -1,9 +1,13 @@
 package com.sothengski.myloggiz.core.designsystem.components
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,16 +40,15 @@ import com.sothengski.myloggiz.core.designsystem.theme.pocketFocusRing
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Coloured tile for a pinned note, two per row at the top of the list.
- * `r-xl`, `s-4` padding, min 156dp tall: `titleMedium` title (two lines) with a
- * 16dp pin top-right, a three-line `bodyMedium` [preview], and [editedLabel]
- * at the bottom.
+ * Coloured tile for a pinned note, shown in a [PinnedTileRow] at the top of
+ * the list. `r-xl`, `s-4` padding, 156dp wide and at least 156dp tall:
+ * `titleMedium` title (two lines) with a 16dp pin top-right, a three-line
+ * `bodyMedium` [preview], and [editedLabel] at the bottom.
  *
  * [pinPosition] is the note's 0-based place in pin order and picks the colour
  * (peach, sage, sky, butter, repeat); colour marks position, never meaning.
- * Untitled and empty notes read as on [NoteCard]. To give both tiles in a row
- * the same height, lay the row out with `IntrinsicSize.Min` and pass
- * `Modifier.fillMaxHeight()`.
+ * Untitled and empty notes read as on [NoteCard]. Pass `Modifier.fillMaxHeight()`
+ * inside a [PinnedTileRow] so every tile matches the tallest.
  */
 @Composable
 fun PinnedTile(
@@ -59,7 +62,9 @@ fun PinnedTile(
     val scheme = MaterialTheme.colorScheme
     Card(
         onClick = onClick,
-        modifier = modifier.pocketFocusRing(PocketShapes.xl, scheme.primary),
+        modifier = modifier
+            .width(PinnedTileWidth)
+            .pocketFocusRing(PocketShapes.xl, scheme.primary),
         shape = PocketShapes.xl,
         colors = CardDefaults.cardColors(
             containerColor = MyLoggizTheme.colors.pinTile(pinPosition),
@@ -114,54 +119,67 @@ fun PinnedTile(
     }
 }
 
+/**
+ * The pinned tiles in one row that scrolls sideways (no scroll bar), with an
+ * `s-3` gap inside the `s-4` gutter. On a phone the next tile peeks in at the
+ * edge. The row is as tall as its tallest tile; give each tile
+ * `Modifier.fillMaxHeight()` to match it.
+ */
+@Composable
+fun PinnedTileRow(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = PocketSpacing.s4),
+        horizontalArrangement = Arrangement.spacedBy(PocketSpacing.s3),
+        content = content,
+    )
+}
+
+/** Tiles keep this width in their row (PinnedTile README). */
+val PinnedTileWidth = 156.dp
+
 private val TileGap = 6.dp
 private val PinIconEndPadding = 14.dp
 
+private val SampleTiles = listOf(
+    "Welcome to MyLoggiz" to "MyLoggiz keeps your notes as plain Markdown. Type the symbols as you write, then switch to Preview to read the note formatted.",
+    "Weekend checklist" to "Tick items in Preview. The text changes too, so the note still makes sense in any editor.",
+    "Snippets & quotes" to "Undo the last commit Keeps your changes and removes only the commit",
+    "" to "",
+    "Q4 planning call" to "Owners for each launch need to be named by Friday.",
+)
+
 @Composable
-private fun TileRow(
-    first: Pair<String, String>,
-    second: Pair<String, String>,
-    firstPosition: Int,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(PocketSpacing.s3),
-    ) {
-        PinnedTile(first.first, first.second, "4 days ago", firstPosition, onClick = {}, Modifier.weight(1f).fillMaxHeight())
-        PinnedTile(second.first, second.second, "35 min ago", firstPosition + 1, onClick = {}, Modifier.weight(1f).fillMaxHeight())
+private fun PinnedTileSamples(count: Int = SampleTiles.size) {
+    PinnedTileRow {
+        SampleTiles.take(count).forEachIndexed { i, (title, preview) ->
+            PinnedTile(title, preview, "4 days ago", pinPosition = i, onClick = {}, modifier = Modifier.fillMaxHeight())
+        }
     }
 }
 
+@Preview(name = "Row: colour rotation, untitled + empty, scrolls", widthDp = 393)
 @Composable
-private fun PinnedTileGrid() {
-    Column(verticalArrangement = Arrangement.spacedBy(PocketSpacing.s3)) {
-        TileRow(
-            "Welcome to MyLoggiz" to "MyLoggiz keeps your notes as plain Markdown. Type the symbols as you write, then switch to Preview to read the note formatted.",
-            "Weekend checklist" to "Tick items in Preview. The text changes too, so the note still makes sense in any editor.",
-            firstPosition = 0,
-        )
-        TileRow(
-            "Snippets & quotes" to "Undo the last commit Keeps your changes and removes only the commit",
-            "" to "",
-            firstPosition = 2,
-        )
-    }
-}
+private fun PinnedTilePreview() = PocketPreview { PinnedTileSamples() }
 
-@Preview(name = "Colour rotation, untitled + empty", widthDp = 393)
+@Preview(name = "Row: one tile", widthDp = 393)
 @Composable
-private fun PinnedTilePreview() = PocketPreview { PinnedTileGrid() }
+private fun PinnedTileSinglePreview() = PocketPreview { PinnedTileSamples(count = 1) }
 
 @Preview(name = "Dark", widthDp = 393)
 @Composable
-private fun PinnedTileDarkPreview() = PocketPreview(darkTheme = true) { PinnedTileGrid() }
+private fun PinnedTileDarkPreview() = PocketPreview(darkTheme = true) { PinnedTileSamples() }
 
 @Preview(name = "Wide", widthDp = 840)
 @Composable
-private fun PinnedTileWidePreview() = PocketPreview { PinnedTileGrid() }
+private fun PinnedTileWidePreview() = PocketPreview { PinnedTileSamples() }
 
 @Preview(name = "Font scale 2x", widthDp = 393)
 @Composable
-private fun PinnedTileLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { PinnedTileGrid() }
+private fun PinnedTileLargeFontPreview() = PocketPreview(fontScale = LargeFontScale) { PinnedTileSamples() }

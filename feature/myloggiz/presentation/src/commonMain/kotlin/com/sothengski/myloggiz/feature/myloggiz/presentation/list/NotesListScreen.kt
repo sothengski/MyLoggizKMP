@@ -1,11 +1,8 @@
 package com.sothengski.myloggiz.feature.myloggiz.presentation.list
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -25,6 +22,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -39,6 +37,7 @@ import com.sothengski.myloggiz.core.designsystem.components.NoteCard
 import com.sothengski.myloggiz.core.designsystem.components.NoteCountFooter
 import com.sothengski.myloggiz.core.designsystem.components.NotesListTopBar
 import com.sothengski.myloggiz.core.designsystem.components.PinnedTile
+import com.sothengski.myloggiz.core.designsystem.components.PinnedTileRow
 import com.sothengski.myloggiz.core.designsystem.components.PocketSnackbarHost
 import com.sothengski.myloggiz.core.designsystem.components.SectionLabel
 import com.sothengski.myloggiz.core.designsystem.components.showPocketMessage
@@ -154,17 +153,24 @@ private fun NotesList(
     onNoteClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val pinnedRows = remember(state.pinned) { state.pinned.chunked(2) }
     LazyColumn(modifier = modifier.fillMaxWidth()) {
-        if (pinnedRows.isNotEmpty()) {
+        if (state.pinned.isNotEmpty()) {
             item(key = "pinned-label", contentType = "label") { SectionLabel(stringResource(Res.string.pinned)) }
-            itemsIndexed(pinnedRows, key = { _, row -> "tiles-${row.first().id}" }, contentType = { _, _ -> "tiles" }) { rowIndex, row ->
-                PinnedTileRow(
-                    row = row,
-                    firstPosition = rowIndex * 2,
-                    onNoteClick = onNoteClick,
-                    modifier = Modifier.padding(top = if (rowIndex > 0) PocketSpacing.s3 else 0.dp),
-                )
+            item(key = "pinned-tiles", contentType = "tiles") {
+                PinnedTileRow {
+                    state.pinned.forEachIndexed { position, note ->
+                        key(note.id) {
+                            PinnedTile(
+                                title = note.title,
+                                preview = note.preview,
+                                editedLabel = note.edited.listLabel(),
+                                pinPosition = position,
+                                onClick = { onNoteClick(note.id) },
+                                modifier = Modifier.fillMaxHeight(),
+                            )
+                        }
+                    }
+                }
             }
         }
         if (state.recent.isNotEmpty()) {
@@ -188,37 +194,6 @@ private fun NotesList(
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))
             }
         }
-    }
-}
-
-/** Two tiles side by side at equal height; an odd last tile keeps half the width. */
-@Composable
-private fun PinnedTileRow(
-    row: List<NoteListItemUi>,
-    firstPosition: Int,
-    onNoteClick: (Long) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = PocketSpacing.s4)
-            .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(PocketSpacing.s3),
-    ) {
-        row.forEachIndexed { i, note ->
-            PinnedTile(
-                title = note.title,
-                preview = note.preview,
-                editedLabel = note.edited.listLabel(),
-                pinPosition = firstPosition + i,
-                onClick = { onNoteClick(note.id) },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-            )
-        }
-        if (row.size == 1) Spacer(Modifier.weight(1f))
     }
 }
 
@@ -300,9 +275,9 @@ private fun ImportedPreview() = ListPreview(InUse.copy(recent = listOf(ImportedI
 @Composable
 private fun DeletedPreview() = ListPreview(InUse.copy(recent = InUse.recent - Snippets))
 
-@Preview(name = "Three pinned notes", widthDp = 393, heightDp = 852)
+@Preview(name = "Many pinned notes (scrolls)", widthDp = 393, heightDp = 852)
 @Composable
-private fun ThreePinnedPreview() = ListPreview(InUse.copy(pinned = listOf(Welcome, Weekend, Q4), recent = InUse.recent - Q4))
+private fun ManyPinnedPreview() = ListPreview(InUse.copy(pinned = listOf(Weekend, Q4, Gifts, Sourdough), recent = InUse.recent - Q4 - Gifts - Sourdough + Welcome))
 
 @Preview(name = "In use, dark", widthDp = 393, heightDp = 852)
 @Composable
