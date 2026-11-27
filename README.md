@@ -198,7 +198,13 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug 
   CODE_SIGNING_ALLOWED=NO build -quiet
 ```
 
-Or open `iosApp/iosApp.xcodeproj` in Xcode and run. To run on a device, set your `TEAM_ID` in [`iosApp/Configuration/Config.xcconfig`](iosApp/Configuration/Config.xcconfig).
+Or open `iosApp/iosApp.xcodeproj` in Xcode and run. To run on a device, create `iosApp/Configuration/Config.local.xcconfig` (gitignored) with your Apple Developer Team ID:
+
+```
+DEVELOPMENT_TEAM = <your team ID>
+```
+
+[`Config.xcconfig`](iosApp/Configuration/Config.xcconfig) includes it when present. Set the team there rather than in Xcode's *Signing & Capabilities* tab, which writes it into the committed `project.pbxproj`.
 
 ---
 

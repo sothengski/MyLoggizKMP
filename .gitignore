@@ -31,3 +31,6 @@ GoogleService-Info.plist
 # CocoaPods
 iosApp/Pods/
 iosApp/Podfile.lock
+
+# Local Xcode signing (Apple Developer Team ID)
+iosApp/Configuration/Config.local.xcconfig
