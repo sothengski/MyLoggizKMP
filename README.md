@@ -237,6 +237,12 @@ UI, instrumented, integration and end-to-end tests are out of scope for this pro
 
 Agent and contributor conventions (module rules, design rules, skills, definition of done, commit style) are in [`AGENTS.md`](AGENTS.md).
 
+## Acknowledgements
+
+MyLoggiz was built with help from [Claude](https://claude.ai), Anthropic's AI assistant.
+
 ## Licences
+
+MyLoggiz is released under the [MIT License](LICENSE). Copyright © 2026 Sotheng Ski.
 
 The bundled fonts (Bricolage Grotesque, Figtree, JetBrains Mono) are under the SIL Open Font License; their licence files are in [`core/designsystem/licenses/`](core/designsystem/licenses/).
