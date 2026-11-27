@@ -4,6 +4,7 @@ import com.sothengski.myloggiz.core.data.di.coreDataModule
 import com.sothengski.myloggiz.core.database.di.databaseModule
 import com.sothengski.myloggiz.feature.myloggiz.data.di.myLoggizDataModule
 import com.sothengski.myloggiz.feature.myloggiz.presentation.di.myLoggizPresentationModule
+import com.sothengski.myloggiz.feature.search.presentation.di.searchPresentationModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -23,6 +24,8 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             // feature: notes
             myLoggizDataModule,
             myLoggizPresentationModule,
+            // feature: search
+            searchPresentationModule,
         )
     }
 }

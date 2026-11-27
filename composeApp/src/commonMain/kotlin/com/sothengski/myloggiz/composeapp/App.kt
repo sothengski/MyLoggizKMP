@@ -9,8 +9,11 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.sothengski.myloggiz.core.designsystem.theme.MyLoggizTheme
+import com.sothengski.myloggiz.feature.myloggiz.presentation.navigation.NoteRoute
 import com.sothengski.myloggiz.feature.myloggiz.presentation.navigation.NotesListRoute
 import com.sothengski.myloggiz.feature.myloggiz.presentation.navigation.myLoggizGraph
+import com.sothengski.myloggiz.feature.search.presentation.navigation.SearchRoute
+import com.sothengski.myloggiz.feature.search.presentation.navigation.searchGraph
 
 /** Root of the shared UI: the Pocket theme (light or dark from the system) and the app's screens. */
 @Composable
@@ -23,8 +26,15 @@ fun App() {
         ) {
             val navController = rememberNavController()
             NavHost(navController = navController, startDestination = NotesListRoute) {
-                // Search is not built yet; its button does nothing until the search feature lands.
-                myLoggizGraph(navController = navController, onSearchClick = {})
+                myLoggizGraph(
+                    navController = navController,
+                    onSearchClick = { navController.navigate(SearchRoute) },
+                )
+                // Back from a note opened here returns to search; deleting it returns to the list.
+                searchGraph(
+                    navController = navController,
+                    onOpenNote = { noteId -> navController.navigate(NoteRoute(noteId)) },
+                )
             }
         }
     }
