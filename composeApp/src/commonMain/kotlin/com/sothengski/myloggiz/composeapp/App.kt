@@ -28,7 +28,8 @@ fun App() {
             NavHost(navController = navController, startDestination = NotesListRoute) {
                 myLoggizGraph(
                     navController = navController,
-                    onSearchClick = { navController.navigate(SearchRoute) },
+                    // Single top: a double tap opens search once.
+                    onSearchClick = { navController.navigate(SearchRoute) { launchSingleTop = true } },
                 )
                 // Back from a note opened here returns to search; deleting it returns to the list.
                 searchGraph(
