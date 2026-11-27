@@ -2,6 +2,8 @@ package com.sothengski.myloggiz.composeapp.di
 
 import com.sothengski.myloggiz.core.data.di.coreDataModule
 import com.sothengski.myloggiz.core.database.di.databaseModule
+import com.sothengski.myloggiz.feature.myloggiz.data.di.myLoggizDataModule
+import com.sothengski.myloggiz.feature.myloggiz.presentation.di.myLoggizPresentationModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -18,6 +20,9 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             // core
             databaseModule,
             coreDataModule,
+            // feature: notes
+            myLoggizDataModule,
+            myLoggizPresentationModule,
         )
     }
 }

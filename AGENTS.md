@@ -85,7 +85,7 @@ The layout follows the `kmp-module-structure` skill. Read it before adding a mod
 Rules:
 - Feature-first, then layer: `presentation` → `domain` ← `data`. Domain depends on nothing but `:core:domain`. Features never depend on each other. Code shared by 2+ features moves to `:core:*`.
 - Composables for Pocket components → design-system module, `…/designsystem/components/`
-- Theme, colours, `MyLoggizColors`, Strings, drawables, typography, shapes, icons, fonts are Compose Multiplatform resources in the owning design-system module's `composeResources/`. No hardcoded user-facing text.
+- Theme, colours, `MyLoggizColors`, Strings, drawables, typography, shapes, icons, fonts are Compose Multiplatform resources in the owning design-system module's `composeResources/`. No hardcoded user-facing text. Screen copy lives there too: `:core:designsystem` makes its `Res` class public (`publicResClass = true`) so feature screens can read it.
 - Screens (`<Feature>Root` + `<Feature>Screen`), ViewModel, State, Action, Event → that feature's `presentation`
 - Repository interfaces, domain models, errors → `domain`. Room entities, DAOs, mappers → `data` / `database`
 - Unit tests → `commonTest` of the module under test
@@ -198,7 +198,7 @@ Ask about these when they become relevant. Once one is agreed, move the answer i
 
 - **Search ranking and snippets.** How title-over-text ranking and highlighted snippets are produced (in SQL or in Kotlin), and how case-insensitive matching works beyond ASCII. Decide when the search feature starts.
 - **compileSdk 37.** Lifecycle 2.11.0 (stable) and navigation 2.10.x need compileSdk 37, which isn't installed. Until we move to 37, the catalog pins lifecycle `2.11.0-beta01` and navigation `2.9.2`. Don't bump them on your own.
-- **Generic error copy.** `DataError.Local` (`DISK_FULL`, `NOT_FOUND`, `UNKNOWN`) has no user-facing text in the design, so there is no `DataError.toUiText()` yet. Ask for the wording before adding it.
+- **Generic error copy.** `DataError.Local` (`DISK_FULL`, `NOT_FOUND`, `UNKNOWN`) and a failed export have no user-facing text in the design. Drafted wording is in `core/designsystem/.../strings.xml` under "Errors" and `export_failed` (mapped in `feature/myloggiz/presentation/.../error/DataErrorText.kt`). Confirm or replace it.
 - **CI** (`.github/workflows/ci.yml`) still runs Android lint, which isn't part of the definition of done: keep or drop.
 
 ---

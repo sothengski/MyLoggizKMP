@@ -1,11 +1,31 @@
 package com.sothengski.myloggiz.composeapp
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.rememberNavController
+import com.sothengski.myloggiz.core.designsystem.theme.MyLoggizTheme
+import com.sothengski.myloggiz.feature.myloggiz.presentation.navigation.NotesListRoute
+import com.sothengski.myloggiz.feature.myloggiz.presentation.navigation.myLoggizGraph
 
-/**
- * Root of the shared UI. Intentionally empty until the Pocket theme
- * (:core:designsystem) and the first feature nav graph are built.
- */
+/** Root of the shared UI: the Pocket theme (light or dark from the system) and the app's screens. */
 @Composable
 fun App() {
+    MyLoggizTheme {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+            val navController = rememberNavController()
+            NavHost(navController = navController, startDestination = NotesListRoute) {
+                // Search is not built yet; its button does nothing until the search feature lands.
+                myLoggizGraph(navController = navController, onSearchClick = {})
+            }
+        }
+    }
 }
