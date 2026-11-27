@@ -14,8 +14,6 @@ Four feature areas: **managing notes** (create, autosave, list sorted by last ed
 
 Read the spec before starting any feature. Its **Out of scope** list (sync, tags, folders, attachments, wiki links, version history, bulk import/export, encryption, …) is binding. Don't build any of it unless we ask.
 
-> ⚠️ **Stale material.** `context/sessions.md` describes an earlier task-manager scaffold that has since been deleted. It does **not** describe this app. When it disagrees with the spec or this file, the spec and this file win.
-
 ---
 
 ## Never assume. Surface every assumption.
