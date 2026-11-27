@@ -200,15 +200,18 @@ private fun MarkdownBlockContent(
             }
         }
 
-        is MarkdownBlock.Quote -> Text(
-            text = block.content.toAnnotatedString(inlineStyles, onLinkClick),
+        // The sage panel holds the quote's own blocks (text, lists, checklists, code), s-2 apart.
+        is MarkdownBlock.Quote -> Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MyLoggizTheme.colors.pinSage, PocketShapes.lg)
                 .padding(horizontal = PocketSpacing.s4, vertical = PanelVerticalPadding),
-            style = type.bodyLarge,
-            color = scheme.onSurface,
-        )
+            verticalArrangement = Arrangement.spacedBy(PocketSpacing.s2),
+        ) {
+            block.blocks.forEach { quoted ->
+                MarkdownBlockContent(quoted, inlineStyles, onCheckedChange, onLinkClick, depth)
+            }
+        }
 
         is MarkdownBlock.CodeBlock -> CodePanel(language = block.language, code = block.code)
     }
@@ -465,6 +468,10 @@ private val SampleRelease = """
          ```bash
          git tag v2.4 && git push --tags
          ```
+
+    > Before you tag, in a quote:
+    > - [ ] Read the changelog once more
+    > - [ ] Check the version number
 
     ## After the launch
     - Support

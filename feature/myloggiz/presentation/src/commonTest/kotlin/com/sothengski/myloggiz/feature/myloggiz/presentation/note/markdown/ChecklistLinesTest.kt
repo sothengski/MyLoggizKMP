@@ -56,6 +56,7 @@ class ChecklistLinesTest {
             is MarkdownBlock.Checklist -> block.items.flatMap { listOf(it) + entries(it.children) }
             is MarkdownBlock.BulletList -> block.items.flatMap { entries(it.children) }
             is MarkdownBlock.OrderedList -> block.items.flatMap { entries(it.children) }
+            is MarkdownBlock.Quote -> entries(block.blocks)
             else -> emptyList()
         }
     }
@@ -65,7 +66,7 @@ class ChecklistLinesTest {
         val body = "## Saturday\r\n- [x] Farmers market\r\n  - [ ] Nested under a task\r\n\r\n> - [ ] Quiet evening\r\n" +
             "1. [ ] Numbered task\r\n- Support\r\n  1. Step\r\n     - [x] Deep task"
         val entries = entries(MarkdownDocument.parse(body).blocks)
-        assertThat(entries.map { it.line }).isEqualTo(listOf(1, 2, 5, 8))
+        assertThat(entries.map { it.line }).isEqualTo(listOf(1, 2, 4, 5, 8))
         entries.forEach { entry ->
             val toggled = toggleChecklistLine(body, entry.line, !entry.checked)
             assertThat(toggled, name = "line ${entry.line}").isEqualTo(

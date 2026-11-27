@@ -146,8 +146,12 @@ class MarkdownDocumentTest {
         assertThat(blocks("> The faintest ink is better than the best memory.\n> *Chinese proverb*").single()).isEqualTo(
             Quote(
                 listOf(
-                    text("The faintest ink is better than the best memory.\n"),
-                    InlineSpan("Chinese proverb", italic = true),
+                    Paragraph(
+                        listOf(
+                            text("The faintest ink is better than the best memory.\n"),
+                            InlineSpan("Chinese proverb", italic = true),
+                        ),
+                    ),
                 ),
             ),
         )

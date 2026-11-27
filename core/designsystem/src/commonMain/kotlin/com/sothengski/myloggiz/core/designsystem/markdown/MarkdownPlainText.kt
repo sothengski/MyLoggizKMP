@@ -15,7 +15,7 @@ private fun StringBuilder.appendBlocks(blocks: List<MarkdownBlock>) {
         when (block) {
             is MarkdownBlock.Heading -> appendSpans(block.content)
             is MarkdownBlock.Paragraph -> appendSpans(block.content)
-            is MarkdownBlock.Quote -> appendSpans(block.content)
+            is MarkdownBlock.Quote -> appendBlocks(block.blocks)
             is MarkdownBlock.BulletList -> block.items.forEach { appendSpans(it.content); appendBlocks(it.children) }
             is MarkdownBlock.OrderedList -> block.items.forEach { appendSpans(it.content); appendBlocks(it.children) }
             is MarkdownBlock.Checklist -> block.items.forEach { appendSpans(it.content); appendBlocks(it.children) }

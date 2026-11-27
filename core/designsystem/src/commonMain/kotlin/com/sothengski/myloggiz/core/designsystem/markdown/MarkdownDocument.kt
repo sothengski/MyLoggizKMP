@@ -57,8 +57,12 @@ sealed interface MarkdownBlock {
     /** Consecutive `- [ ]` / `- [x]` items, rendered as tappable rows. */
     data class Checklist(val items: List<ChecklistEntry>) : MarkdownBlock
 
-    /** `>` lines; line breaks inside the quote are kept as `\n`. */
-    data class Quote(val content: List<InlineSpan>) : MarkdownBlock
+    /**
+     * `>` lines: what the quote holds (paragraphs, lists, checklists, code),
+     * in order. Its text keeps line breaks as `\n`; neighbouring paragraphs
+     * join into one with a line break, and quotes inside it share its blocks.
+     */
+    data class Quote(val blocks: List<MarkdownBlock>) : MarkdownBlock
 
     /** Fenced (with an optional [language] label) or indented code. */
     data class CodeBlock(val language: String?, val code: String) : MarkdownBlock
@@ -98,7 +102,8 @@ data class InlineSpan(
     val linkUrl: String? = null,
 )
 
-private class BlockReader(private val source: String) {
+/** [keepLineBreaks]: paragraphs keep their line breaks (quote text). */
+private class BlockReader(private val source: String, private val keepLineBreaks: Boolean = false) {
 
     private val blocks = mutableListOf<MarkdownBlock>()
 
@@ -109,14 +114,16 @@ private class BlockReader(private val source: String) {
 
     private fun readBlock(node: ASTNode) {
         when (node.type) {
-            MarkdownTokenTypes.EOL, MarkdownTokenTypes.WHITE_SPACE -> Unit
+            // Quote markers (`>`) carry no text; inside a quote they also start lines of nested lists.
+            MarkdownTokenTypes.EOL, MarkdownTokenTypes.WHITE_SPACE, MarkdownTokenTypes.BLOCK_QUOTE -> Unit
             MarkdownElementTypes.ATX_1 -> heading(node, 1)
             MarkdownElementTypes.ATX_2 -> heading(node, 2)
             MarkdownElementTypes.ATX_3, MarkdownElementTypes.ATX_4,
             MarkdownElementTypes.ATX_5, MarkdownElementTypes.ATX_6 -> heading(node, 3)
             MarkdownElementTypes.SETEXT_1 -> heading(node, 1)
             MarkdownElementTypes.SETEXT_2 -> heading(node, 2)
-            MarkdownElementTypes.PARAGRAPH -> add(MarkdownBlock.Paragraph(InlineReader(source).read(node.children)))
+            MarkdownElementTypes.PARAGRAPH ->
+                add(MarkdownBlock.Paragraph(InlineReader(source, keepLineBreaks).read(node.children)))
             MarkdownElementTypes.UNORDERED_LIST, MarkdownElementTypes.ORDERED_LIST -> list(node)
             MarkdownElementTypes.BLOCK_QUOTE -> quote(node)
             MarkdownElementTypes.CODE_FENCE -> codeFence(node)
@@ -128,7 +135,7 @@ private class BlockReader(private val source: String) {
     private fun add(block: MarkdownBlock) {
         val empty = when (block) {
             is MarkdownBlock.Paragraph -> block.content.isEmpty()
-            is MarkdownBlock.Quote -> block.content.isEmpty()
+            is MarkdownBlock.Quote -> block.blocks.isEmpty()
             else -> false
         }
         if (!empty) blocks += block
@@ -142,21 +149,18 @@ private class BlockReader(private val source: String) {
     }
 
     private fun quote(node: ASTNode) {
-        val spans = mutableListOf<InlineSpan>()
+        val inner = mutableListOf<ASTNode>()
         fun collect(quoteNode: ASTNode) {
             quoteNode.children.forEach { child ->
                 when (child.type) {
-                    MarkdownElementTypes.PARAGRAPH -> {
-                        if (spans.isNotEmpty()) spans += InlineSpan("\n")
-                        spans += InlineReader(source, keepLineBreaks = true).read(child.children)
-                    }
-                    MarkdownElementTypes.BLOCK_QUOTE -> collect(child)
-                    else -> Unit
+                    MarkdownElementTypes.BLOCK_QUOTE -> collect(child) // a quote in a quote shares its panel
+                    MarkdownTokenTypes.BLOCK_QUOTE, MarkdownTokenTypes.EOL, MarkdownTokenTypes.WHITE_SPACE -> Unit
+                    else -> inner += child
                 }
             }
         }
         collect(node)
-        add(MarkdownBlock.Quote(spans.merged()))
+        add(MarkdownBlock.Quote(BlockReader(source, keepLineBreaks = true).read(inner).joinedParagraphs()))
     }
 
     private fun codeFence(node: ASTNode) {
@@ -171,7 +175,7 @@ private class BlockReader(private val source: String) {
             val fenceIndent = node.startOffset - lineStartOf(node.startOffset)
             source.substring(lineStartOf(contentNodes.first().startOffset), contentNodes.last().endOffset)
                 .split('\n')
-                .joinToString("\n") { it.removeLeadingSpaces(fenceIndent) }
+                .joinToString("\n") { it.removeContainerPrefix(fenceIndent) }
         }
         blocks += MarkdownBlock.CodeBlock(language, code)
     }
@@ -257,12 +261,29 @@ private val ItemOwnTypes = setOf(
     MarkdownTokenTypes.WHITE_SPACE,
 )
 
-/** Drops up to [count] leading spaces (a tab counts as reaching [count]). */
-private fun String.removeLeadingSpaces(count: Int): String {
+/**
+ * Drops what the containers of a code fence put at the start of each line:
+ * up to [count] spaces and quote markers (a tab counts as reaching [count]).
+ */
+private fun String.removeContainerPrefix(count: Int): String {
     var index = 0
-    while (index < length && index < count && this[index] == ' ') index++
+    while (index < length && index < count && (this[index] == ' ' || this[index] == '>')) index++
     if (index < count && index < length && this[index] == '\t') index++
     return substring(index)
+}
+
+/** Joins neighbouring paragraphs into one, separated by a line break. */
+private fun List<MarkdownBlock>.joinedParagraphs(): List<MarkdownBlock> {
+    val out = mutableListOf<MarkdownBlock>()
+    forEach { block ->
+        val last = out.lastOrNull()
+        if (block is MarkdownBlock.Paragraph && last is MarkdownBlock.Paragraph) {
+            out[out.lastIndex] = MarkdownBlock.Paragraph((last.content + InlineSpan("\n") + block.content).merged())
+        } else {
+            out += block
+        }
+    }
+    return out
 }
 
 private fun String.removeIndent(): String {
