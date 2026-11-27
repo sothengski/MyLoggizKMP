@@ -125,4 +125,7 @@
     <string name="opening_link">Opening %1$s in your browser</string>
     <!-- Not in the design: wording drafted, to be confirmed -->
     <string name="export_failed">Couldn’t export “%1$s”. The file couldn’t be saved.</string>
+    <!-- Search -->
+    <string name="section_in_titles">In titles</string>
+    <string name="section_in_note_text">In note text</string>
 </resources>
