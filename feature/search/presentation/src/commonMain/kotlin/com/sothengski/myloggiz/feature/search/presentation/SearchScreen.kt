@@ -277,21 +277,26 @@ private val SampleNotes = listOf(
 private fun stateFor(query: String) =
     SearchState(query = query, results = searchResultsUi(query, SampleNotes), focusFieldRequested = false)
 
+/** The Pocket theme for a screen preview, optionally dark or with a larger font. */
 @Composable
-private fun SearchPreview(query: String, darkTheme: Boolean = false, fontScale: Float = 1f) {
+private fun ScreenPreviewTheme(darkTheme: Boolean = false, fontScale: Float = 1f, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-        MyLoggizTheme(darkTheme = darkTheme) {
-            SearchScreen(
-                state = stateFor(query),
-                snackbarHostState = remember { SnackbarHostState() },
-                onAction = {},
-                onResultClick = {},
-                onBackClick = {},
-            )
-        }
+        MyLoggizTheme(darkTheme = darkTheme, content = content)
     }
 }
+
+@Composable
+private fun SearchPreview(query: String, darkTheme: Boolean = false, fontScale: Float = 1f) =
+    ScreenPreviewTheme(darkTheme = darkTheme, fontScale = fontScale) {
+        SearchScreen(
+            state = stateFor(query),
+            snackbarHostState = remember { SnackbarHostState() },
+            onAction = {},
+            onResultClick = {},
+            onBackClick = {},
+        )
+    }
 
 private const val LargeFontScale = 2f
 
@@ -314,6 +319,18 @@ private fun TitleOnlyPreview() = SearchPreview("ideas")
 @Preview(name = "No results: sourdouhg", widthDp = 393, heightDp = 852)
 @Composable
 private fun NoResultsPreview() = SearchPreview("sourdouhg")
+
+@Preview(name = "Restored query, notes still loading", widthDp = 393, heightDp = 852)
+@Composable
+private fun LoadingPreview() = ScreenPreviewTheme {
+    SearchScreen(
+        state = SearchState(query = "plan", results = SearchResultsUi.Loading, focusFieldRequested = false),
+        snackbarHostState = remember { SnackbarHostState() },
+        onAction = {},
+        onResultClick = {},
+        onBackClick = {},
+    )
+}
 
 @Preview(name = "Title and text matches, dark", widthDp = 393, heightDp = 852)
 @Composable

@@ -16,9 +16,14 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingCommand
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -29,8 +34,9 @@ import kotlinx.coroutines.launch
 /**
  * Search: every note's Markdown is stripped once each time the notes change,
  * then each keystroke matches the query against titles and that text (see
- * [searchResultsUi]). The query survives process death; [defaultDispatcher] runs
- * the parsing and matching off the main thread.
+ * [searchResultsUi]), only while the screen is collecting [state]. The query
+ * survives process death; [defaultDispatcher] runs the parsing and matching
+ * off the main thread.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModel(
@@ -60,13 +66,21 @@ class SearchViewModel(
         }
         .flowOn(defaultDispatcher)
 
+    /** Results for each query and notes change. A newer keystroke cancels matching still running for an older one. */
+    private val results = combine(query, searchableNotes) { query, notes -> query to notes }
+        .mapLatest { (query, notes) -> query to searchResultsUi(query, notes) }
+        .flowOn(defaultDispatcher)
+
     init {
         viewModelScope.launch {
-            combine(query, searchableNotes) { query, notes -> query to notes }
-                // A newer keystroke cancels matching that is still running for an older one.
-                .mapLatest { (query, notes) -> query to searchResultsUi(query, notes) }
-                .flowOn(defaultDispatcher)
+            // Match only while the screen is shown: a note opened from here autosaves on every
+            // keystroke, and search shouldn't re-parse every note for each of those saves.
+            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS)
+                .command(_state.subscriptionCount)
+                .distinctUntilChanged()
+                .flatMapLatest { command -> if (command == SharingCommand.START) results else emptyFlow() }
                 .collect { (query, results) ->
+                    // Drop results for a query the user has already typed past.
                     _state.update { if (it.query == query) it.copy(results = results) else it }
                 }
         }
@@ -95,6 +109,9 @@ class SearchViewModel(
 
     private companion object {
         const val KEY_QUERY = "query"
+
+        /** Keep matching through a rotation; stop once the screen is off screen. */
+        const val STOP_TIMEOUT_MILLIS = 5_000L
 
         fun initialResults(query: String): SearchResultsUi =
             if (query.isBlank()) SearchResultsUi.Start else SearchResultsUi.Loading

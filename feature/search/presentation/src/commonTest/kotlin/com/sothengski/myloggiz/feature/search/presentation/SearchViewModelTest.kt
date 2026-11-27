@@ -15,7 +15,10 @@ import com.sothengski.myloggiz.core.domain.DataError
 import com.sothengski.myloggiz.core.presentation.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -39,14 +42,20 @@ class SearchViewModelTest {
     private fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
         SearchViewModel(savedStateHandle, notes, dispatcher)
 
+    /** Collects the state as the screen does; matching only runs while something collects. */
+    private fun TestScope.subscribed(viewModel: SearchViewModel): SearchViewModel {
+        backgroundScope.launch { viewModel.state.collect {} }
+        return viewModel
+    }
+
     private fun SearchViewModel.type(query: String) = onAction(SearchAction.OnQueryChange(query))
 
     private val SearchViewModel.found get() = state.value.results as SearchResultsUi.Found
 
     @Test
-    fun `the screen opens on Start and asks for the field to be focused once`() {
+    fun `the screen opens on Start and asks for the field to be focused once`() = runTest(dispatcher) {
         notes.notes.value = listOf(note(1, "Plan"))
-        val viewModel = viewModel()
+        val viewModel = subscribed(viewModel())
 
         assertThat(viewModel.state.value.results).isEqualTo(SearchResultsUi.Start)
         assertThat(viewModel.state.value.focusFieldRequested).isTrue()
@@ -57,13 +66,13 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `results follow each keystroke with title matches first`() {
+    fun `results follow each keystroke with title matches first`() = runTest(dispatcher) {
         notes.notes.value = listOf(
             note(1, title = "Q4 planning call", body = "Ask for the hiring plan"),
             note(2, title = "Gift ideas", body = "the blue ceramic planter"),
             note(3, title = "Sourdough", body = "Feed starter"),
         )
-        val viewModel = viewModel()
+        val viewModel = subscribed(viewModel())
 
         viewModel.type("p")
         viewModel.type("pla")
@@ -74,9 +83,9 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `the field keeps the query as typed while results use it trimmed`() {
+    fun `the field keeps the query as typed while results use it trimmed`() = runTest(dispatcher) {
         notes.notes.value = listOf(note(1, title = "Plan"))
-        val viewModel = viewModel()
+        val viewModel = subscribed(viewModel())
 
         viewModel.type("  sourdouhg ")
 
@@ -85,9 +94,9 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `clearing the field or typing only spaces goes back to Start`() {
+    fun `clearing the field or typing only spaces goes back to Start`() = runTest(dispatcher) {
         notes.notes.value = listOf(note(1, title = "Plan"))
-        val viewModel = viewModel()
+        val viewModel = subscribed(viewModel())
 
         listOf("", "   ").forEach { blank ->
             viewModel.type("plan")
@@ -97,9 +106,9 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `markdown is stripped before matching and link addresses are not searched`() {
+    fun `markdown is stripped before matching and link addresses are not searched`() = runTest(dispatcher) {
         notes.notes.value = listOf(note(1, title = "", body = "## Owners\n- [ ] **plan** the [launch](https://example.com/rocket)"))
-        val viewModel = viewModel()
+        val viewModel = subscribed(viewModel())
 
         viewModel.type("plan the launch")
         val hit = viewModel.found.inText.single()
@@ -111,12 +120,12 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `pinned notes get no priority within a group`() {
+    fun `pinned notes get no priority within a group`() = runTest(dispatcher) {
         notes.notes.value = listOf(
             note(1, title = "Plan old", editedAt = T0, isPinned = true),
             note(2, title = "Plan new", editedAt = T0 + 5.minutes),
         )
-        val viewModel = viewModel()
+        val viewModel = subscribed(viewModel())
 
         viewModel.type("plan")
 
@@ -124,9 +133,9 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `results update when the notes change`() {
+    fun `results update when the notes change`() = runTest(dispatcher) {
         notes.notes.value = listOf(note(1, title = "Plan"))
-        val viewModel = viewModel()
+        val viewModel = subscribed(viewModel())
         viewModel.type("plan")
 
         notes.notes.value = listOf(note(1, title = "Plan"), note(2, title = "Other", body = "the plan"))
@@ -137,21 +146,21 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `the query is saved and restored after process death`() {
+    fun `the query is saved and restored after process death`() = runTest(dispatcher) {
         notes.notes.value = listOf(note(1, title = "Plan"))
         val handle = SavedStateHandle()
         viewModel(handle).type("plan")
 
-        val restored = viewModel(SavedStateHandle(mapOf("query" to handle.get<String>("query"))))
+        val restored = subscribed(viewModel(SavedStateHandle(mapOf("query" to handle.get<String>("query")))))
 
         assertThat(restored.state.value.query).isEqualTo("plan")
         assertThat(restored.found.inTitles.map { it.noteId }).containsExactly(1L)
     }
 
     @Test
-    fun `a restored query shows nothing until the notes have loaded`() {
+    fun `a restored query shows nothing until the notes have loaded`() = runTest(dispatcher) {
         notes.notes.value = null
-        val viewModel = viewModel(SavedStateHandle(mapOf("query" to "plan")))
+        val viewModel = subscribed(viewModel(SavedStateHandle(mapOf("query" to "plan"))))
 
         assertThat(viewModel.state.value.results).isEqualTo(SearchResultsUi.Loading)
 
@@ -168,12 +177,42 @@ class SearchViewModelTest {
         )
         cases.forEach { (error, message) ->
             val source = FakeNoteLocalDataSource(listOf(note(1, title = "Plan"))).apply { observeError.value = error }
-            val viewModel = SearchViewModel(SavedStateHandle(), source, dispatcher)
+            val viewModel = subscribed(SearchViewModel(SavedStateHandle(), source, dispatcher))
             viewModel.events.test {
                 assertThat(awaitItem(), name = "$error").isEqualTo(SearchEvent.ShowError(message))
             }
             viewModel.type("plan")
             assertThat(viewModel.state.value.results, name = "$error").isEqualTo(SearchResultsUi.NoResults("plan"))
         }
+    }
+
+    @Test
+    fun `matching pauses while the screen is not shown and catches up when it is`() = runTest(dispatcher) {
+        notes.notes.value = listOf(note(1, title = "Plan"))
+        val viewModel = viewModel()
+        val screen = backgroundScope.launch { viewModel.state.collect {} }
+        viewModel.type("plan")
+        screen.cancel()
+        advanceTimeBy(5_001)
+
+        notes.notes.value = listOf(note(1, title = "Plan"), note(2, title = "Plan B"))
+        assertThat(viewModel.found.inTitles.map { it.noteId }).containsExactly(1L)
+
+        subscribed(viewModel)
+        assertThat(viewModel.found.inTitles.map { it.noteId }).containsExactly(2L, 1L)
+    }
+
+    @Test
+    fun `a rotation within five seconds keeps matching`() = runTest(dispatcher) {
+        notes.notes.value = listOf(note(1, title = "Plan"))
+        val viewModel = viewModel()
+        val screen = backgroundScope.launch { viewModel.state.collect {} }
+        viewModel.type("plan")
+        screen.cancel()
+        advanceTimeBy(4_000)
+
+        notes.notes.value = listOf(note(1, title = "Plan"), note(2, title = "Plan B"))
+
+        assertThat(viewModel.found.inTitles.map { it.noteId }).containsExactly(2L, 1L)
     }
 }
