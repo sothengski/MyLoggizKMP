@@ -3,14 +3,10 @@ package com.sothengski.myloggiz.feature.search.presentation
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
-import com.sothengski.myloggiz.core.designsystem.generated.resources.error_disk_full
-import com.sothengski.myloggiz.core.designsystem.generated.resources.error_load_failed
+import com.sothengski.myloggiz.core.designsystem.error.toLoadErrorText
 import com.sothengski.myloggiz.core.designsystem.markdown.markdownPlainText
-import com.sothengski.myloggiz.core.domain.DataError
 import com.sothengski.myloggiz.core.domain.Result
 import com.sothengski.myloggiz.core.domain.note.NoteLocalDataSource
-import com.sothengski.myloggiz.core.presentation.UiText
 import com.sothengski.myloggiz.feature.search.domain.SearchableNote
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -102,10 +98,6 @@ class SearchViewModel(
         query.value = newQuery
     }
 
-    private fun DataError.Local.toLoadErrorText(): UiText = when (this) {
-        DataError.Local.DISK_FULL -> UiText.Resource(Res.string.error_disk_full)
-        DataError.Local.NOT_FOUND, DataError.Local.UNKNOWN -> UiText.Resource(Res.string.error_load_failed)
-    }
 
     private companion object {
         const val KEY_QUERY = "query"

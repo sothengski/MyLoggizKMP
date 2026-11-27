@@ -2,6 +2,8 @@ package com.sothengski.myloggiz.feature.myloggiz.presentation.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sothengski.myloggiz.core.designsystem.error.toLoadErrorText
+import com.sothengski.myloggiz.core.designsystem.error.toWriteErrorText
 import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
 import com.sothengski.myloggiz.core.designsystem.generated.resources.import_done
 import com.sothengski.myloggiz.core.designsystem.generated.resources.import_failed_too_large
@@ -19,10 +21,9 @@ import com.sothengski.myloggiz.core.files.FileError
 import com.sothengski.myloggiz.core.files.PickError
 import com.sothengski.myloggiz.core.files.PickedFile
 import com.sothengski.myloggiz.core.presentation.UiText
-import com.sothengski.myloggiz.feature.myloggiz.presentation.error.toLoadErrorText
-import com.sothengski.myloggiz.feature.myloggiz.presentation.error.toWriteErrorText
 import com.sothengski.myloggiz.feature.myloggiz.presentation.time.RelativeTime
 import com.sothengski.myloggiz.feature.myloggiz.presentation.time.TimeTicker
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,7 +38,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
-import kotlin.time.Clock
 
 /**
  * Notes list: every note, pinned first, with previews stripped of Markdown

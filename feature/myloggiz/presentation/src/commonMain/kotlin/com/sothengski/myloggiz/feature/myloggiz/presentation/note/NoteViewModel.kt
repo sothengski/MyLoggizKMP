@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sothengski.myloggiz.core.designsystem.components.NoteMode
+import com.sothengski.myloggiz.core.designsystem.error.toLoadErrorText
+import com.sothengski.myloggiz.core.designsystem.error.toWriteErrorText
 import com.sothengski.myloggiz.core.designsystem.generated.resources.Res
 import com.sothengski.myloggiz.core.designsystem.generated.resources.export_done
 import com.sothengski.myloggiz.core.designsystem.generated.resources.export_failed
@@ -22,13 +24,13 @@ import com.sothengski.myloggiz.core.files.SavedFile
 import com.sothengski.myloggiz.core.files.safeFileName
 import com.sothengski.myloggiz.core.presentation.UiText
 import com.sothengski.myloggiz.feature.myloggiz.domain.NoteWriter
-import com.sothengski.myloggiz.feature.myloggiz.presentation.error.toLoadErrorText
-import com.sothengski.myloggiz.feature.myloggiz.presentation.error.toWriteErrorText
 import com.sothengski.myloggiz.feature.myloggiz.presentation.navigation.NoteRoute
 import com.sothengski.myloggiz.feature.myloggiz.presentation.note.markdown.applyFormattingTool
 import com.sothengski.myloggiz.feature.myloggiz.presentation.note.markdown.toggleChecklistLine
 import com.sothengski.myloggiz.feature.myloggiz.presentation.time.RelativeTime
 import com.sothengski.myloggiz.feature.myloggiz.presentation.time.TimeTicker
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -42,8 +44,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 /**
  * One note: reading in Preview, writing in Edit with autosave through

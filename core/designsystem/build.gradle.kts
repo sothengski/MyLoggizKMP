@@ -5,6 +5,9 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.domain)
+            // Error messages are UiText, so features can show them from a ViewModel.
+            implementation(projects.core.presentation)
             implementation(libs.jetbrains.markdown)
         }
     }
