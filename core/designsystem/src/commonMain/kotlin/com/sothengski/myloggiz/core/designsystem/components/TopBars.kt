@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -39,8 +42,13 @@ import org.jetbrains.compose.resources.stringResource
 
 /*
  * The three screen headers. No bar has a fill or shadow: content scrolls under
- * the status bar on c-background. Each bar pads itself for the status bar.
+ * the status bar on c-background. Each bar pads itself for the status bar and,
+ * in landscape, for a display cutout or navigation bar at its sides.
  */
+
+/** The top and sides of the safe drawing area: status bar, display cutout, side navigation bar. */
+val PocketBarInsets: WindowInsets
+    @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
 /**
  * Notes list bar: "Notes" in `displaySmall` with tonal Search and Import
@@ -52,7 +60,7 @@ fun NotesListTopBar(
     onSearchClick: () -> Unit,
     onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
-    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
+    windowInsets: WindowInsets = PocketBarInsets,
 ) {
     TopAppBar(
         title = {
@@ -98,7 +106,7 @@ fun NoteTopBar(
     onBackClick: () -> Unit,
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
-    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
+    windowInsets: WindowInsets = PocketBarInsets,
     moreMenu: @Composable () -> Unit = {},
 ) {
     CenterAlignedTopAppBar(
@@ -140,7 +148,7 @@ fun SearchTopBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
-    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
+    windowInsets: WindowInsets = PocketBarInsets,
 ) {
     Row(
         modifier = modifier
