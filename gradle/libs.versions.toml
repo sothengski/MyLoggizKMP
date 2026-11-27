@@ -23,6 +23,7 @@ jetbrains-savedstate = "1.4.0"
 koin = "4.2.2"
 ksp = "2.3.14"
 markdown = "0.7.18"
+kotlinx-datetime = "0.7.1"
 kotlinx-serialization = "1.13.0"
 material3 = "1.11.0-alpha07"
 room = "2.8.5"
@@ -74,6 +75,7 @@ jetbrains-markdown = { module = "org.jetbrains:markdown", version.ref = "markdow
 
 # KotlinX
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 
 # Testing

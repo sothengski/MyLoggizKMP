@@ -9,3 +9,8 @@ kotlin {
         }
     }
 }
+
+// Screens in the feature modules read their copy from this module's strings.
+compose.resources {
+    publicResClass = true
+}
