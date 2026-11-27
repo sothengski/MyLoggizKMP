@@ -21,8 +21,9 @@ data class ToolPlaceholders(
  * typing the same Markdown a user could type by hand:
  *
  * - Heading, Bulleted list, Checklist, Quote put `## `, `- `, `- [ ] `, `> `
- *   at the start of the caret's line (never toggled off); the selection moves
- *   with the text.
+ *   at the start of the caret's line, after its indentation, so a nested item
+ *   stays nested (never toggled off). The selection moves with the text; a
+ *   caret inside the indentation lands just after the inserted syntax.
  * - Bold and Italic wrap the selection in `**` / `*`; with no selection they
  *   insert the placeholder and select it.
  * - Code block fences the selection (or the placeholder, selected), starting a
@@ -51,8 +52,10 @@ fun applyFormattingTool(
 
     fun linePrefix(prefix: String): TextFieldValue {
         val lineStart = text.lastIndexOf('\n', start - 1) + 1
-        val newText = text.substring(0, lineStart) + prefix + text.substring(lineStart)
-        return result(newText, start + prefix.length, end + prefix.length)
+        var insertAt = lineStart
+        while (insertAt < text.length && (text[insertAt] == ' ' || text[insertAt] == '\t')) insertAt++
+        val newText = text.substring(0, insertAt) + prefix + text.substring(insertAt)
+        return result(newText, maxOf(start, insertAt) + prefix.length, maxOf(end, insertAt) + prefix.length)
     }
 
     fun wrap(marker: String, placeholder: String): TextFieldValue {

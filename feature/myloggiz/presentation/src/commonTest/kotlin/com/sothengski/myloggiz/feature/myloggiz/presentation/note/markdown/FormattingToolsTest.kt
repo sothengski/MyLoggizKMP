@@ -38,6 +38,24 @@ class FormattingToolsTest {
     }
 
     @Test
+    fun `line tools insert after the indentation so nested items stay nested`() {
+        assertThat(apply("- Run\n  - unit te|sts", FormattingTool.Checklist).marked()).isEqualTo("- Run\n  - [ ] - unit te|sts")
+        assertThat(apply("1. Tag\n   push the t|ag", FormattingTool.BulletedList).marked()).isEqualTo("1. Tag\n   - push the t|ag")
+        assertThat(apply("\t\tdeep|", FormattingTool.Quote).marked()).isEqualTo("\t\t> deep|")
+    }
+
+    @Test
+    fun `a caret inside the indentation lands after the inserted syntax`() {
+        assertThat(apply("a\n |  b", FormattingTool.Checklist).marked()).isEqualTo("a\n   - [ ] |b")
+        assertThat(apply("    |", FormattingTool.Heading).marked()).isEqualTo("    ## |")
+    }
+
+    @Test
+    fun `a selection starting in the indentation keeps its end and starts after the syntax`() {
+        assertThat(apply("x\n ⟦ item\nnext⟧ line", FormattingTool.BulletedList).marked()).isEqualTo("x\n  - ⟦item\nnext⟧ line")
+    }
+
+    @Test
     fun `line tools are never toggled off`() {
         assertThat(apply("## Plan|", FormattingTool.Heading).marked()).isEqualTo("## ## Plan|")
     }
