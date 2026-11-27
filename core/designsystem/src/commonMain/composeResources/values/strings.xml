@@ -24,6 +24,9 @@
     <string name="editor_label">Note text</string>
     <string name="preview_empty_note">This note is empty. Switch to Edit to start writing.</string>
 
+    <!-- NoteTitleField -->
+    <string name="note_title_label">Note title</string>
+
     <!-- SearchField -->
     <string name="search_notes">Search notes</string>
     <string name="clear_search">Clear search</string>
