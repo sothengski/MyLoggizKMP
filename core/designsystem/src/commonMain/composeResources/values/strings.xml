@@ -13,6 +13,11 @@
     <string name="tool_quote">Quote</string>
     <string name="tool_code_block">Code block</string>
     <string name="tool_link">Link</string>
+    <!-- Words a wrapping tool inserts (selected) when nothing is selected -->
+    <string name="tool_placeholder_bold">bold</string>
+    <string name="tool_placeholder_italic">italic</string>
+    <string name="tool_placeholder_code">code</string>
+    <string name="tool_placeholder_link_text">link text</string>
 
     <!-- EditPreviewToggle -->
     <string name="mode_edit">Edit</string>
