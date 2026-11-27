@@ -172,7 +172,7 @@ function editedLabel(ts) {
 }
 function plain(body) {
   return body.split('\n').filter(l => !/^```/.test(l)).map(l => l
-    .replace(/^#{1,6}\s+/, '').replace(/^>\s?/, '').replace(/^[-*] \[[ xX]\]\s/, '').replace(/^[-*]\s/, '').replace(/^\d+\.\s/, '')
+    .replace(/^#{1,6}\s+/, '').replace(/^>\s?/, '').replace(/^\s*[-*] \[[ xX]\]\s/, '').replace(/^\s*[-*]\s/, '').replace(/^\s*\d+\.\s/, '')
   ).join(' ').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1').replace(/`([^`]+)`/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim();
 }
@@ -206,16 +206,7 @@ function md(body) {
       while (i < L.length && (m = L[i].match(/^[-*] \[([ xX])\] (.*)$/))) { out += `<li>${ui.task(inline(m[2]), m[1] !== ' ', { line: i })}</li>`; i++; }
       out += '</ul>'; continue;
     }
-    if (/^[-*] /.test(l)) {
-      out += '<ul>';
-      while (i < L.length && /^[-*] /.test(L[i]) && !/^[-*] \[[ xX]\] /.test(L[i])) out += `<li>${inline(L[i++].slice(2))}</li>`;
-      out += '</ul>'; continue;
-    }
-    if (/^\d+\. /.test(l)) {
-      out += '<ol>';
-      while (i < L.length && (m = L[i].match(/^\d+\. (.*)$/))) { out += `<li>${inline(m[1])}</li>`; i++; }
-      out += '</ol>'; continue;
-    }
+    if (/^([-*]|\d+\.) /.test(l)) { const [html, next] = list(L, i); out += html; i = next; continue; }
     if (/^>/.test(l)) {
       const buf = [];
       while (i < L.length && /^>/.test(L[i])) buf.push(inline(L[i++].replace(/^> ?/, '')));
@@ -226,6 +217,28 @@ function md(body) {
     out += `<p>${buf.join(' ')}</p>`;
   }
   return out;
+}
+
+/* A bulleted or numbered list starting at line i, with lists nested inside its items.
+   An item's nested list is indented deeper than the item (2 spaces under "- ", 3 under "1. ").
+   A line that is less indented, not a list item, or switches between bullets and numbers
+   at the same depth ends the list. Returns [html, next line]. */
+const LIST_ITEM = /^(\s*)([-*]|\d+\.) (.*)$/;
+function list(L, i) {
+  const first = L[i].match(LIST_ITEM), indent = first[1].length, ordered = /\d/.test(first[2]);
+  let html = '';
+  while (i < L.length) {
+    const m = L[i].match(LIST_ITEM);
+    if (!m || m[1].length < indent) break;
+    if (m[1].length > indent) {
+      const [sub, next] = list(L, i);
+      html = html.replace(/<\/li>$/, sub + '</li>');
+      i = next; continue;
+    }
+    if (/\d/.test(m[2]) !== ordered) break;
+    html += `<li>${inline(m[3])}</li>`; i++;
+  }
+  return [`<${ordered ? 'ol' : 'ul'}>${html}</${ordered ? 'ol' : 'ul'}>`, i];
 }
 
 /* ---------------- Raw Markdown highlighting (edit) ---------------- */
@@ -243,12 +256,12 @@ function hl(body) {
   return body.split('\n').map(l => {
     if (/^```/.test(l)) { inCode = !inCode; return `<span class="mk">${esc(l)}</span>`; }
     if (inCode) return `<span class="codeln">${esc(l)}</span>`;
-    let m, pre = '', rest = l, cls = '';
+    let m, lead = '', pre = '', rest = l, cls = '';
     if ((m = l.match(/^(#{1,3}\s)(.*)$/))) { pre = m[1]; rest = m[2]; cls = 'h'; }
     else if ((m = l.match(/^([-*] \[[ xX]\] )(.*)$/))) { pre = m[1]; rest = m[2]; cls = /x/i.test(m[1]) ? 'done' : ''; }
     else if ((m = l.match(/^(> ?)(.*)$/))) { pre = m[1]; rest = m[2]; }
-    else if ((m = l.match(/^([-*] |\d+\. )(.*)$/))) { pre = m[1]; rest = m[2]; }
-    return `<span class="${cls}">${pre ? `<span class="mk">${esc(pre)}</span>` : ''}${hlInline(rest)}</span>`;
+    else if ((m = l.match(/^(\s*)([-*] |\d+\. )(.*)$/))) { lead = m[1]; pre = m[2]; rest = m[3]; }
+    return `<span class="${cls}">${esc(lead)}${pre ? `<span class="mk">${esc(pre)}</span>` : ''}${hlInline(rest)}</span>`;
   }).join('\n') + '\n ';
 }
 
@@ -377,6 +390,27 @@ Reading list:
 - Weekly review template
 - Learn to bind a notebook by hand` },
   blank: { id: 'blank', title: '', pinned: false, ago: 0, body: '' },
+  trip: { id: 'trip', title: 'Lisbon trip', pinned: false, ago: 50, body:
+`Lists nest when you indent an item under the one above: two spaces under \`- \`, three under \`1. \`.
+
+## Before we go
+1. Book the flights
+2. Reserve the flat in Alfama
+   1. Ask about late check-in
+   2. Confirm the deposit
+      1. Card, not cash
+3. Packing
+   - Light jacket
+   - Walking shoes
+
+## Ideas for the evenings
+- Food
+  - Fado dinner
+    - Book a table for Friday
+  - Time Out Market
+- Views
+  1. Miradouro da Senhora do Monte
+  2. Santa Luzia at sunset` },
 };
 const mk = (k, over = {}) => { const b = BASE[k]; return { id: b.id, title: b.title, pinned: b.pinned, body: b.body, edited: NOW - b.ago * MIN, ...over }; };
 const IN_USE = ['welcome', 'weekend', 'snippets', 'q4', 'gifts', 'sourdough', 'ideas', 'move'];

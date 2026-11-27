@@ -179,6 +179,11 @@
 .pk-md ul,.pk-md ol{margin:0 0 14px;padding-left:22px}
 .pk-md li{margin:4px 0}
 .pk-md li::marker{color:var(--c-primary)}
+.pk-md li > ul,.pk-md li > ol{margin:4px 0 0}
+.pk-md :is(ul,ol) ul{list-style-type:circle}
+.pk-md :is(ul,ol) :is(ul,ol) ul{list-style-type:square}
+.pk-md :is(ul,ol) ol{list-style-type:lower-alpha}
+.pk-md :is(ul,ol) :is(ul,ol) ol{list-style-type:lower-roman}
 .pk-md strong{font-weight:700}
 .pk-md a{color:var(--c-primary);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;border-radius:var(--r-xs)}
 .pk-md a:active,.pk-md a.is-pressed{background:var(--c-primaryContainer);color:var(--c-onPrimaryContainer)}

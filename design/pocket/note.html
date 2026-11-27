@@ -21,6 +21,7 @@
 <script>
 const P = window.Pocket;
 const blankPlus = () => P.DATASETS.withBlank();
+const tripPlus = () => [...P.DATASETS.inuse(), P.mk('trip')];
 Site.screenPage({
   page: 'note',
   title: 'Note',
@@ -32,6 +33,7 @@ Site.screenPage({
       ['Checklist', 'Tap a row to tick it; the Markdown changes too.', { screen: 'note', noteId: 'weekend' }],
       ['Code, quotes, lists', 'Fenced code with a language label, quote panel, ordered list.', { screen: 'note', noteId: 'snippets' }],
       ['Headings and links', 'A pinned note shows the Pinned chip.', { screen: 'note', noteId: 'welcome' }],
+      ['Nested lists', 'Lists inside list items: each level indents 22dp; bullets go ●, ○, ■ and numbers 1., a., i.', { notes: tripPlus, screen: 'note', noteId: 'trip' }],
       ['Empty note', 'Points to Edit to start writing.', { notes: blankPlus, screen: 'note', noteId: 'blank' }],
     ]},
     { id: 'note-actions', h: 'Note actions', p: 'The More menu, its confirmation and the messages that follow.', v: [
@@ -46,6 +48,7 @@ Site.screenPage({
       ['Editing', 'Toolbar inserts the same Markdown you could type.', { screen: 'note', noteId: 'weekend', mode: 'edit' }],
       ['New note', 'Opens empty, in Edit, ready to type.', { notes: blankPlus, screen: 'note', noteId: 'blank', mode: 'edit', focus: 'body' }],
       ['Editing the title', 'The toolbar hides while the title has focus.', { screen: 'note', noteId: 'q4', focus: 'title' }],
+      ['Nested lists in Edit', 'Indentation stays as typed; the markers at every level are tinted.', { notes: tripPlus, screen: 'note', noteId: 'trip', mode: 'edit' }],
     ]},
   ],
   foot: 'Sample notes are examples, not real data.',
