@@ -7,6 +7,7 @@ import androidx.room.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlin.time.Clock
 
 /** The app's only database. Bump [Database.version] with a migration on any schema change. */
 @Database(entities = [NoteEntity::class], version = 1, exportSchema = true)
@@ -23,8 +24,12 @@ expect object MyLoggizDatabaseConstructor : RoomDatabaseConstructor<MyLoggizData
 
 internal const val DATABASE_FILE_NAME = "myloggiz.db"
 
-/** Builds the database on the bundled SQLite driver, running queries on [Dispatchers.IO]. */
-fun createMyLoggizDatabase(builder: RoomDatabase.Builder<MyLoggizDatabase>): MyLoggizDatabase = builder
+/**
+ * Builds the database on the bundled SQLite driver, running queries on
+ * [Dispatchers.IO]. A newly created database gets the sample notes, timed by [clock].
+ */
+fun createMyLoggizDatabase(builder: RoomDatabase.Builder<MyLoggizDatabase>, clock: Clock): MyLoggizDatabase = builder
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
+    .addCallback(SampleNotesCallback(clock))
     .build()

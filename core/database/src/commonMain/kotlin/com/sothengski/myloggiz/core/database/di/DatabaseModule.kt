@@ -5,10 +5,10 @@ import com.sothengski.myloggiz.core.database.createMyLoggizDatabase
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
-/** Provides the database (one instance) and its DAOs. */
+/** Provides the database (one instance) and its DAOs. Needs a `Clock` (from `coreDataModule`). */
 val databaseModule = module {
     includes(databasePlatformModule)
-    single { createMyLoggizDatabase(get()) }
+    single { createMyLoggizDatabase(get(), get()) }
     single { get<MyLoggizDatabase>().noteDao() }
 }
 
