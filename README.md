@@ -149,11 +149,22 @@ Packages follow `com.sothengski.myloggiz` + the module path, e.g. `:feature:sear
 
 ## Design
 
-All UI comes from the **MyLoggiz Pocket** design system in [`design/pocket/`](design/pocket/):
+All UI comes from the **MyLoggiz Pocket** design system in [`design/pocket/`](design/pocket/).
+
+**Browse it online:**
+
+| Page | What it shows |
+| --- | --- |
+| [Design system](https://sothengski.github.io/MyLoggizKMP/index.html) | Principles, tokens and every component with a live preview |
+| [Notes list](https://sothengski.github.io/MyLoggizKMP/notes-list.html) | Clickable prototypes of the notes list and its states |
+| [Note](https://sothengski.github.io/MyLoggizKMP/note.html) | Clickable prototypes of the note screen (write and read modes) |
+| [Search](https://sothengski.github.io/MyLoggizKMP/search.html) | Clickable prototypes of the search screen and its states |
+
+In the repository:
 
 - [`design/pocket/README.md`](design/pocket/README.md) — principles, content and voice, type, colour, spacing, iconography and how it maps to Compose.
 - `design/pocket/components/<Name>/` — one folder per component with its anatomy, states and rules.
-- [`design/pocket/index.html`](design/pocket/index.html) — open in a browser for the design-system docs and clickable prototypes of every screen (Notes list, Note, Search).
+- [`design/pocket/index.html`](design/pocket/index.html) — the same docs and prototypes, to open locally in a browser.
 - [`design/brand/`](design/brand/) — logo and app icon.
 
 <table>
@@ -161,8 +172,8 @@ All UI comes from the **MyLoggiz Pocket** design system in [`design/pocket/`](de
     <th>Design-system docs</th><th>Clickable screen prototypes</th>
   </tr>
   <tr>
-    <td><a href="design/pocket/index.html"><img src="docs/screenshots/design-system.png" alt="MyLoggiz Pocket design-system docs: overview and principles" width="420"></a></td>
-    <td><a href="design/pocket/notes-list.html"><img src="docs/screenshots/design-prototype.png" alt="Notes list prototypes in the design docs" width="420"></a></td>
+    <td><a href="https://sothengski.github.io/MyLoggizKMP/index.html"><img src="docs/screenshots/design-system.png" alt="MyLoggiz Pocket design-system docs: overview and principles" width="420"></a></td>
+    <td><a href="https://sothengski.github.io/MyLoggizKMP/notes-list.html"><img src="docs/screenshots/design-prototype.png" alt="Notes list prototypes in the design docs" width="420"></a></td>
   </tr>
 </table>
 
