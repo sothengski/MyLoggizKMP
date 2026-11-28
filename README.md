@@ -242,6 +242,40 @@ UI, instrumented, integration and end-to-end tests are out of scope for this pro
 | `build-ios` | macos-26 | Links the iOS simulator framework and runs the unit tests on the iOS simulator |
 | `lint-android` | ubuntu | Android Lint on the debug build |
 
+[`.github/workflows/release.yml`](.github/workflows/release.yml) runs only by hand and builds the signed Play bundle (see [Releasing](#releasing-google-play)).
+
+---
+
+## Releasing (Google Play)
+
+Release builds are shrunk with R8, have Android backup and device transfer turned off (notes stay on the device), and are signed with your **upload key**. Google Play App Signing holds the key that signs what users install.
+
+### One-time setup
+
+1. Create the upload key outside the repo and back it up. If you lose it, you have to ask Google to reset it.
+   ```bash
+   keytool -genkeypair -v -keystore ~/keys/myloggiz-upload.jks -alias upload \
+     -keyalg RSA -keysize 2048 -validity 10000
+   ```
+2. Copy [`keystore.properties.example`](keystore.properties.example) to `keystore.properties` (gitignored) and fill in the path and passwords.
+3. For CI, add these repository secrets: `ANDROID_KEYSTORE_BASE64` (`base64 -i ~/keys/myloggiz-upload.jks | pbcopy`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+Without `keystore.properties` or those environment variables, release builds still build, but unsigned.
+
+### Each release
+
+1. Bump `projectVersionCode` (and `projectVersionName` if it changes) in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). Play rejects a version code it has already seen.
+2. Install the release build on a device or emulator and go through every flow, because R8 can break code that only runs on release builds:
+   ```bash
+   ./gradlew :androidApp:installRelease
+   ```
+3. Build the bundle, locally or with the **Release (Android)** workflow in GitHub Actions:
+   ```bash
+   ./gradlew :androidApp:bundleRelease
+   ```
+   This produces `androidApp/build/outputs/bundle/release/androidApp-release.aab` and the R8 mapping file at `androidApp/build/outputs/mapping/release/mapping.txt`.
+4. In Play Console, upload the `.aab` to a testing track first, and upload `mapping.txt` with it (*App bundle explorer → Downloads → ReTrace mapping file*) so crash reports stay readable.
+
 ---
 
 ## Contributing
