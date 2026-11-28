@@ -1,6 +1,7 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.sothengski.myloggiz.convention.BASE_PACKAGE
 import com.sothengski.myloggiz.convention.libs
+import com.sothengski.myloggiz.convention.releaseSigning
 import com.sothengski.myloggiz.convention.versionInt
 import com.sothengski.myloggiz.convention.versionString
 import org.gradle.api.JavaVersion
@@ -34,9 +35,23 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                         excludes += "/META-INF/{AL2.0,LGPL2.1}"
                     }
                 }
+                val signing = releaseSigning()
+                if (signing != null) {
+                    signingConfigs {
+                        create("release") {
+                            storeFile = signing.storeFile
+                            storePassword = signing.storePassword
+                            keyAlias = signing.keyAlias
+                            keyPassword = signing.keyPassword
+                        }
+                    }
+                }
                 buildTypes {
                     getByName("release") {
                         isMinifyEnabled = false
+                        if (signing != null) {
+                            signingConfig = signingConfigs.getByName("release")
+                        }
                     }
                 }
                 compileOptions {
